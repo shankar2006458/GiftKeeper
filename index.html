@@ -1,0 +1,4461 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0C0C0E" />
+<meta name="color-scheme" content="dark light" />
+<title>GiftKeeper — Never miss a special moment.</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet" />
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@0.454.0/dist/umd/lucide.min.js"></script>
+
+<style>
+  :root{
+    --bg:#0C0C0E;
+    --surface:#151518;
+    --surface-2:#1C1C21;
+    --surface-3:#24242B;
+    --border:rgba(255,255,255,.07);
+    --border-strong:rgba(255,255,255,.14);
+    --text:#F3F1ED;
+    --muted:#96928B;
+    --accent:#C9A87C;
+    --accent-soft:rgba(201,168,124,.15);
+    --accent-ink:#17130E;
+    --danger:#E5484D;
+    --success:#3DD68C;
+    --info:#7CA9F0;
+    --nav-bg:rgba(12,12,14,.86);
+    --header-bg:rgba(12,12,14,.78);
+    --shadow:0 10px 30px rgba(0,0,0,.5);
+  }
+  html.light{
+    --bg:#F7F5F1;
+    --surface:#FFFFFF;
+    --surface-2:#F2EFE8;
+    --surface-3:#E8E3DA;
+    --border:rgba(20,18,15,.09);
+    --border-strong:rgba(20,18,15,.18);
+    --text:#191714;
+    --muted:#6E6960;
+    --accent:#A67C3D;
+    --accent-soft:rgba(166,124,61,.14);
+    --accent-ink:#FFFFFF;
+    --danger:#D93A3F;
+    --success:#12855A;
+    --info:#3B6FD4;
+    --nav-bg:rgba(247,245,241,.9);
+    --header-bg:rgba(247,245,241,.82);
+    --shadow:0 10px 26px rgba(20,18,15,.10);
+  }
+
+  *{ -webkit-tap-highlight-color:transparent; }
+  html,body{ height:100%; }
+  body{
+    margin:0;
+    font-family:'Inter',system-ui,-apple-system,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    -webkit-font-smoothing:antialiased;
+    overscroll-behavior-y:none;
+  }
+  body::before{
+    content:"";
+    position:fixed; inset:0; pointer-events:none; z-index:0;
+    background:
+      radial-gradient(760px 380px at 50% -14%, var(--accent-soft), transparent 70%);
+    opacity:.85;
+  }
+  #app{ position:relative; z-index:1; }
+
+  .font-display{ font-family:'Playfair Display', Georgia, serif; letter-spacing:-.01em; }
+
+  /* Icons */
+  .i-3{ width:14px;height:14px; }
+  .i-4{ width:16px;height:16px; }
+  .i-5{ width:20px;height:20px; }
+  .i-6{ width:24px;height:24px; }
+  svg.lucide{ stroke-width:1.8; flex-shrink:0; }
+
+  /* Components */
+  .card{ background:var(--surface); border:1px solid var(--border); border-radius:18px; }
+  .card-2{ background:var(--surface-2); border:1px solid var(--border); border-radius:16px; }
+
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:.45rem;
+    border-radius:14px; font-weight:600; font-size:.875rem; padding:.72rem 1rem;
+    border:1px solid transparent; transition:transform .16s ease, background .16s ease, opacity .16s;
+    cursor:pointer; white-space:nowrap;
+  }
+  .btn:active{ transform:scale(.975); }
+  .btn-primary{ background:var(--accent); color:var(--accent-ink); }
+  .btn-ghost{ background:var(--surface-2); color:var(--text); border-color:var(--border); }
+  .btn-danger{ background:var(--danger); color:#fff; }
+  .btn-sm{ padding:.5rem .75rem; font-size:.8rem; border-radius:11px; }
+
+  .icon-btn{
+    width:38px;height:38px; display:inline-flex; align-items:center; justify-content:center;
+    border-radius:12px; background:var(--surface-2); border:1px solid var(--border);
+    color:var(--text); cursor:pointer; transition:.16s; flex-shrink:0;
+  }
+  .icon-btn:active{ transform:scale(.94); }
+
+  .lbl{
+    display:block; font-size:10.5px; font-weight:700; letter-spacing:.09em;
+    text-transform:uppercase; color:var(--muted); margin-bottom:6px;
+  }
+  .inp{
+    width:100%; background:var(--surface-2); border:1px solid var(--border);
+    border-radius:13px; padding:.72rem .85rem; font-size:.925rem; color:var(--text);
+    outline:none; transition:border-color .16s, box-shadow .16s; font-family:inherit;
+  }
+  .inp:focus{ border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); }
+  .inp::placeholder{ color:var(--muted); opacity:.65; }
+  textarea.inp{ resize:vertical; min-height:78px; }
+  select.inp{
+    appearance:none; -webkit-appearance:none;
+    background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2396928B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:right .8rem center; padding-right:2.2rem;
+  }
+  .hint{ display:block; font-size:11px; color:var(--muted); margin-top:5px; opacity:.85; }
+
+  .chip{
+    display:inline-flex; align-items:center; gap:.35rem;
+    padding:.42rem .8rem; border-radius:999px; font-size:.78rem; font-weight:600;
+    background:var(--surface-2); border:1px solid var(--border); color:var(--muted);
+    cursor:pointer; transition:.16s; white-space:nowrap;
+  }
+  .chip.active{ background:var(--accent-soft); border-color:var(--accent); color:var(--accent); }
+
+  .pill{
+    display:inline-flex; align-items:center; gap:.3rem;
+    padding:.22rem .55rem; border-radius:999px; font-size:.68rem; font-weight:700;
+    letter-spacing:.03em; text-transform:uppercase;
+  }
+
+  .divider{ height:1px; background:var(--border); }
+
+  .empty{
+    text-align:center; padding:2.6rem 1.1rem; border:1px dashed var(--border-strong);
+    border-radius:20px; background:linear-gradient(180deg, var(--surface), transparent);
+  }
+  .empty-icon{
+    width:56px;height:56px;border-radius:18px;margin:0 auto;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--accent-soft); color:var(--accent); border:1px solid var(--border);
+  }
+
+  /* Header / Nav */
+  .app-header{
+    position:sticky; top:0; z-index:30;
+    background:var(--header-bg);
+    -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px);
+    border-bottom:1px solid var(--border);
+    padding-top:env(safe-area-inset-top);
+  }
+  .bnav{
+    position:fixed; left:0; right:0; bottom:0; z-index:45;
+    background:var(--nav-bg);
+    -webkit-backdrop-filter:blur(20px); backdrop-filter:blur(20px);
+    border-top:1px solid var(--border);
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  .nav-item{
+    flex:1; display:flex; flex-direction:column; align-items:center; gap:3px;
+    padding:.55rem 0 .5rem; font-size:10px; font-weight:600; letter-spacing:.03em;
+    color:var(--muted); cursor:pointer; transition:color .16s; background:none; border:none;
+    position:relative;
+  }
+  .nav-item.active{ color:var(--accent); }
+  .nav-item.active::after{
+    content:""; position:absolute; top:0; width:20px; height:2px; border-radius:2px;
+    background:var(--accent);
+  }
+
+  .fab{
+    position:fixed; right:18px; bottom:calc(82px + env(safe-area-inset-bottom));
+    width:56px;height:56px;border-radius:20px;
+    background:var(--accent); color:var(--accent-ink);
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 12px 26px rgba(201,168,124,.30);
+    z-index:44; border:none; cursor:pointer; transition:transform .18s, box-shadow .18s;
+  }
+  .fab:active{ transform:scale(.93); }
+  @media(min-width:768px){
+    .fab{ bottom:26px; right:max(26px, calc(50vw - 384px + 26px)); }
+  }
+
+  .notif-dot{
+    position:absolute; top:-4px; right:-4px; min-width:17px; height:17px; padding:0 4px;
+    border-radius:999px; background:var(--danger); color:#fff; font-size:10px; font-weight:700;
+    display:flex; align-items:center; justify-content:center; border:2px solid var(--bg);
+  }
+
+  /* Sheets */
+  .sheet-wrap{
+    position:fixed; inset:0; z-index:60; display:flex; align-items:flex-end; justify-content:center;
+  }
+  .sheet-backdrop{
+    position:absolute; inset:0; background:rgba(0,0,0,.62);
+    -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px);
+    opacity:0; transition:opacity .25s ease;
+  }
+  .sheet{
+    position:relative; width:100%; max-width:540px; background:var(--surface);
+    border:1px solid var(--border); border-radius:26px 26px 0 0;
+    max-height:92dvh; overflow-y:auto; -webkit-overflow-scrolling:touch;
+    transform:translateY(16px); opacity:0; box-shadow:var(--shadow);
+    transition:transform .3s cubic-bezier(.22,1,.36,1), opacity .22s ease;
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  .sheet-wrap.open .sheet{ transform:translateY(0); opacity:1; }
+  .sheet-wrap.open .sheet-backdrop{ opacity:1; }
+  .sheet-handle{
+    width:38px;height:4px;border-radius:99px;background:var(--border-strong);
+    margin:10px auto 2px;
+  }
+  @media(min-width:768px){
+    .sheet-wrap{ align-items:center; padding:18px; }
+    .sheet{ border-radius:26px; transform:translateY(10px) scale(.985); }
+    .sheet-wrap.open .sheet{ transform:translateY(0) scale(1); }
+    .sheet-handle{ display:none; }
+  }
+
+  /* Toasts */
+  #toastRoot{
+    position:fixed; left:0; right:0; bottom:calc(96px + env(safe-area-inset-bottom));
+    z-index:80; display:flex; flex-direction:column; align-items:center; gap:8px;
+    pointer-events:none; padding:0 16px;
+  }
+  .toast{
+    display:flex; align-items:center; gap:.55rem; max-width:420px; width:100%;
+    padding:.72rem .9rem; border-radius:14px; font-size:.82rem; font-weight:500;
+    background:var(--surface-3); color:var(--text); border:1px solid var(--border-strong);
+    box-shadow:var(--shadow); animation:toastIn .24s cubic-bezier(.22,1,.36,1);
+  }
+  .toast.out{ animation:toastOut .26s ease forwards; }
+  .toast-success svg{ color:var(--success); }
+  .toast-error svg{ color:var(--danger); }
+  .toast-info svg{ color:var(--info); }
+  @keyframes toastIn{ from{ opacity:0; transform:translateY(10px) scale(.98); } to{ opacity:1; transform:none; } }
+  @keyframes toastOut{ to{ opacity:0; transform:translateY(8px) scale(.98); } }
+
+  /* ── Calendar (premium) ── */
+  .cal-card{
+    position:relative; overflow:hidden; isolation:isolate;
+    background:
+      radial-gradient(130% 90% at 100% 0%, var(--accent-soft), transparent 55%),
+      var(--surface);
+    border:1px solid var(--border);
+    border-radius:22px;
+  }
+  .cal-card::before{
+    content:""; position:absolute; inset:0; pointer-events:none; z-index:-1;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size:36px 36px;
+    -webkit-mask-image:radial-gradient(110% 100% at 100% 0%, #000 0%, transparent 68%);
+    mask-image:radial-gradient(110% 100% at 100% 0%, #000 0%, transparent 68%);
+    opacity:.55;
+  }
+
+  .cal-nav{
+    width:36px; height:36px; border-radius:11px;
+    display:inline-flex; align-items:center; justify-content:center;
+    background:var(--surface-2); border:1px solid var(--border); color:var(--text);
+    cursor:pointer; transition:background .16s, transform .14s; flex-shrink:0;
+  }
+  .cal-nav:hover{ background:var(--surface-3); }
+  .cal-nav:active{ transform:scale(.94); }
+
+  .cal-month-title{
+    font-family:'Playfair Display', Georgia, serif;
+    font-size:20px; letter-spacing:-.01em; line-height:1.1;
+  }
+  .cal-month-meta{
+    font-size:10.5px; color:var(--muted); margin-top:2px;
+    letter-spacing:.02em;
+  }
+  .cal-month-meta strong{ color:var(--accent); font-weight:600; }
+
+  .cal-weekday{
+    text-align:center; font-size:10px; font-weight:700;
+    text-transform:uppercase; letter-spacing:.05em;
+    color:var(--muted); padding:2px 0 6px;
+    transition:color .16s;
+  }
+  .cal-weekday.is-weekend{ opacity:.55; }
+  .cal-weekday.is-today-col{
+    color:var(--accent); opacity:1;
+    position:relative;
+  }
+  .cal-weekday.is-today-col::after{
+    content:""; position:absolute; bottom:0; left:50%; transform:translateX(-50%);
+    width:4px; height:4px; border-radius:50%; background:var(--accent);
+  }
+
+  .cal-cell{
+    position:relative; aspect-ratio:1/1.08; border-radius:10px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+    font-size:.82rem; font-weight:500; cursor:pointer; transition:.14s;
+    border:1px solid transparent; color:var(--text); user-select:none;
+    overflow:hidden;
+  }
+  .cal-cell:hover{ background:var(--surface-2); }
+  .cal-cell:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+  .cal-cell.other-month{
+    color:var(--muted); opacity:.25; cursor:default; pointer-events:none;
+  }
+  .cal-cell.is-weekend::before{
+    content:""; position:absolute; inset:0;
+    background:rgba(255,255,255,.015); pointer-events:none;
+  }
+  html.light .cal-cell.is-weekend::before{ background:rgba(20,18,15,.02); }
+
+  .cal-num{
+    line-height:1; font-size:.85rem;
+    font-variant-numeric:tabular-nums;
+    letter-spacing:-.01em; position:relative; z-index:1;
+  }
+
+  /* Today = accent ring + accent number, no fill */
+  .cal-cell.today{ border-color:var(--accent); }
+  .cal-cell.today .cal-num{ color:var(--accent); font-weight:700; }
+  .cal-cell.today::after{
+    content:""; position:absolute; inset:0; border-radius:10px;
+    box-shadow:0 0 0 1px var(--accent-soft) inset; pointer-events:none;
+  }
+
+  /* Selected = soft fill + accent border; dots keep their type colors */
+  .cal-cell.selected{
+    background:var(--accent-soft);
+    border-color:var(--accent);
+  }
+  .cal-cell.selected .cal-num{ color:var(--accent); font-weight:700; }
+
+  /* Segmented underline under the day number — one bar per occasion */
+  .cal-underline{
+    display:flex; gap:2px; height:2.5px; width:64%;
+    align-items:stretch; justify-content:center;
+    position:relative; z-index:1; margin-top:2px;
+    border-radius:99px;
+  }
+  .cal-underline-seg{
+    flex:1; height:100%; border-radius:99px; min-width:3px;
+    transition:opacity .16s;
+  }
+  .cal-more{
+    font-size:8px; font-weight:700; color:var(--muted);
+    margin-left:2px; letter-spacing:-.02em; line-height:1;
+    align-self:center;
+  }
+  .cal-cell.other-month .cal-underline{ display:none; }
+
+  /* Legend */
+  .cal-legend{
+    display:flex; flex-wrap:wrap; gap:8px 12px;
+    padding:0 2px;
+  }
+  .cal-legend-item{
+    display:inline-flex; align-items:center; gap:6px;
+    font-size:10.5px; font-weight:600; color:var(--muted);
+    letter-spacing:.02em;
+  }
+  .cal-legend-bar{
+    width:12px; height:2.5px; border-radius:99px; flex-shrink:0;
+  }
+
+  /* Occasion card accent bar in day detail */
+  .cal-occ-card{
+    position:relative; overflow:hidden;
+  }
+  .cal-occ-card::before{
+    content:""; position:absolute; left:0; top:0; bottom:0;
+    width:3px; border-radius:0 3px 3px 0;
+    background:var(--occ-color, var(--accent));
+    opacity:.9;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar{ width:8px; height:8px; }
+  ::-webkit-scrollbar-thumb{ background:var(--border-strong); border-radius:99px; }
+  ::-webkit-scrollbar-track{ background:transparent; }
+
+  .fade-in{ animation:fadeIn .26s ease; }
+
+  /* ── Home page refinements ── */
+  .hero-card{
+    position:relative; overflow:hidden; isolation:isolate;
+    background:
+      radial-gradient(120% 130% at 100% 0%, var(--accent-soft), transparent 55%),
+      var(--surface);
+    border:1px solid var(--border);
+    border-radius:24px;
+  }
+  .hero-card::before{
+    content:""; position:absolute; inset:0; pointer-events:none; z-index:-1;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size:42px 42px;
+    -webkit-mask-image:radial-gradient(110% 100% at 100% 0%, #000 0%, transparent 72%);
+    mask-image:radial-gradient(110% 100% at 100% 0%, #000 0%, transparent 72%);
+    opacity:.7;
+  }
+  .stat-card{
+    position:relative; overflow:hidden; isolation:isolate;
+    transition:transform .18s ease, border-color .18s ease;
+  }
+  .stat-card::after{
+    content:""; position:absolute; inset:0; z-index:-1;
+    background:radial-gradient(130% 130% at 0% 0%, var(--accent-soft), transparent 65%);
+    opacity:.55;
+  }
+  .stat-card:active{ transform:scale(.975); }
+  .stat-icon{
+    width:30px; height:30px; border-radius:10px;
+    display:flex; align-items:center; justify-content:center;
+    background:var(--accent-soft); color:var(--accent);
+    border:1px solid var(--border);
+  }
+    /* Filled Lucide icons (e.g. favourite star) */
+  svg.lucide.star-filled,
+  svg.lucide.star-filled path{
+    fill: currentColor !important;
+  }
+
+  /* Toggle switch */
+  .toggle-switch{
+    position:relative; width:44px; height:26px; border-radius:999px;
+    background:var(--surface-3); border:1px solid var(--border);
+    cursor:pointer; transition:background .2s, border-color .2s;
+    flex-shrink:0; padding:0;
+  }
+  .toggle-switch::after{
+    content:""; position:absolute; top:2px; left:2px;
+    width:20px; height:20px; border-radius:50%;
+    background:var(--text); opacity:.85;
+    transition:transform .22s cubic-bezier(.22,1,.36,1), background .2s;
+    box-shadow:0 1px 4px rgba(0,0,0,.35);
+  }
+  .toggle-switch.on{
+    background:var(--accent); border-color:var(--accent);
+  }
+  .toggle-switch.on::after{
+    transform:translateX(18px); background:var(--accent-ink); opacity:1;
+  }
+  .toggle-switch[disabled]{
+    opacity:.4; cursor:not-allowed;
+  }
+
+    /* ── Notification inbox ── */
+  .notif-toolbar{
+    display:flex; align-items:center; justify-content:space-between;
+    gap:8px; margin-bottom:12px; flex-wrap:wrap;
+  }
+  .notif-toolbar-stats{ font-size:11.5px; color:var(--muted); }
+  .notif-toolbar-stats strong{ color:var(--text); font-weight:700; }
+  .notif-sep{ margin:0 5px; opacity:.4; }
+  .notif-toolbar-actions{ display:flex; gap:4px; flex-wrap:wrap; }
+  .notif-text-btn{
+    display:inline-flex; align-items:center; gap:4px;
+    background:none; border:none; cursor:pointer;
+    font-size:11px; font-weight:600;
+    color:var(--accent); padding:5px 7px; border-radius:7px;
+    transition:background .15s;
+  }
+  .notif-text-btn:hover{ background:var(--accent-soft); }
+  .notif-text-btn:active{ transform:scale(.97); }
+
+  .notif-filters{
+    display:flex; gap:6px; overflow-x:auto;
+    margin-bottom:16px; padding-bottom:2px;
+    scrollbar-width:none;
+  }
+  .notif-filters::-webkit-scrollbar{ display:none; }
+
+  .notif-group{ margin-bottom:16px; }
+  .notif-group:last-child{ margin-bottom:0; }
+  .notif-group-title{
+    font-size:10px; font-weight:700; text-transform:uppercase;
+    letter-spacing:.14em; color:var(--muted);
+    margin-bottom:8px; padding-left:2px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .notif-group-title::after{
+    content:""; flex:1; height:1px; background:var(--border);
+  }
+  .notif-group-count{
+    font-size:9.5px; opacity:.55; font-weight:600; letter-spacing:.06em;
+  }
+
+  .notif-card{
+    position:relative;
+    display:flex; gap:11px; padding:12px;
+    background:var(--surface-2); border:1px solid var(--border);
+    border-radius:14px;
+    cursor:pointer;
+    transition:background .15s, border-color .15s, transform .1s;
+    align-items:flex-start;
+  }
+  .notif-card:hover{ background:var(--surface-3); }
+  .notif-card:active{ transform:scale(.99); }
+  .notif-card.is-unread{
+    background:linear-gradient(90deg, var(--accent-soft) 0%, var(--surface-2) 45%);
+    border-color:var(--border-strong);
+  }
+  .notif-card.is-read{ opacity:.8; }
+  .notif-card.is-read .notif-title{ font-weight:500; }
+
+  .notif-icon{
+    width:34px; height:34px; border-radius:11px;
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+
+  .notif-body{ flex:1; min-width:0; }
+  .notif-top{
+    display:flex; align-items:center; gap:6px; margin-bottom:3px;
+  }
+  .notif-title{
+    font-size:13px; font-weight:600; flex:1; min-width:0;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .notif-dot-inline{
+    width:6px; height:6px; border-radius:50%;
+    background:var(--accent); flex-shrink:0;
+    box-shadow:0 0 0 2px var(--accent-soft);
+  }
+  .notif-msg{
+    font-size:12px; line-height:1.45; color:var(--muted);
+    margin-bottom:6px;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;
+    overflow:hidden;
+  }
+  .notif-meta{
+    display:flex; align-items:center; gap:6px;
+    font-size:10.5px; color:var(--muted); opacity:.8;
+    flex-wrap:wrap;
+  }
+  .notif-person{
+    display:inline-flex; align-items:center; gap:5px;
+  }
+
+  .notif-action-btn{
+    width:32px !important; height:32px !important;
+    border-radius:10px !important;
+    align-self:center;
+  }
+
+    /* ── Freeze the page while a sheet is open ── */
+  body.scroll-locked{
+    position: fixed;
+    left: 0;
+    right: 0;
+    width: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: pan-y;
+  }
+
+  /* ── Accent rule for section headers (was missing) ── */
+  .section-rule{
+    display:inline-block; width:3px; height:13px; border-radius:99px;
+    background:var(--accent); margin-right:8px; vertical-align:middle;
+  }
+
+  /* ── Smooth theme change ──
+     Only active while html.theme-transitioning is on the <html>,
+     so hover/press transitions stay snappy the rest of the time. */
+  html.theme-transitioning,
+  html.theme-transitioning *,
+  html.theme-transitioning *::before,
+  html.theme-transitioning *::after{
+    transition:
+      background-color .5s cubic-bezier(.22,1,.36,1),
+      color            .5s cubic-bezier(.22,1,.36,1),
+      border-color     .5s cubic-bezier(.22,1,.36,1),
+      fill             .5s cubic-bezier(.22,1,.36,1),
+      stroke           .5s cubic-bezier(.22,1,.36,1),
+      box-shadow       .5s cubic-bezier(.22,1,.36,1),
+      transform        .18s ease,
+      opacity          .3s ease !important;
+  }
+  /* Don't animate the FAB's heavy shadow-pulse */
+  html.theme-transitioning .fab{
+    transition: background-color .5s ease, color .5s ease, transform .18s ease !important;
+  }
+
+
+  /* ── Sliding indicator for the theme toggle ── */
+  .seg-slide{ position:relative; }
+  .seg-slide::before{
+    content:"";
+    position:absolute;
+    top:4px; left:4px;
+    width:calc(50% - 6px);
+    height:calc(100% - 8px);
+    border-radius:10px;
+    background:var(--surface);
+    box-shadow:0 2px 8px rgba(0,0,0,.18);
+    transition:transform .36s cubic-bezier(.22,1,.36,1);
+    pointer-events:none;
+    z-index:0;
+    will-change:transform;
+    backface-visibility:hidden;
+  }
+  html.light .seg-slide::before{ background:#fff; }
+  .seg-slide[data-active="light"]::before{ transform:translateX(calc(100% + 4px)); }
+  .seg-slide[data-active="dark"]::before{ transform:translateX(0); }
+
+  /* Lift button text above the sliding pill; strip its own background */
+  .seg-slide button{
+    position:relative;
+    z-index:1;
+    background:none !important;
+    box-shadow:none !important;
+  }
+
+  /* During theme transition, keep the pill's own gentle curve
+     instead of inheriting the fast .18s ease from the * rule */
+  html.theme-transitioning .seg-slide::before{
+    transition: transform .36s cubic-bezier(.22,1,.36,1) !important;
+  }
+
+  @keyframes fadeIn{ from{ opacity:0; transform:translateY(5px); } to{ opacity:1; transform:none; } }
+
+  input[type="date"]::-webkit-calendar-picker-indicator{ filter:invert(.6); cursor:pointer; }
+  html.light input[type="date"]::-webkit-calendar-picker-indicator{ filter:none; }
+
+  .seg{
+    display:flex; gap:4px; background:var(--surface-2); padding:4px;
+    border-radius:14px; border:1px solid var(--border); overflow-x:auto;
+    scrollbar-width:none;
+  }
+  .seg::-webkit-scrollbar{ display:none; }
+  .seg button{
+    flex:1; padding:.5rem .6rem; border-radius:10px; font-size:.78rem; font-weight:600;
+    color:var(--muted); background:none; border:none; cursor:pointer; transition:.16s;
+    white-space:nowrap;
+  }
+  .seg button.active{ background:var(--surface); color:var(--text); box-shadow:0 2px 8px rgba(0,0,0,.18); }
+  html.light .seg button.active{ background:#fff; }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:.01ms !important; transition-duration:.01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <header class="app-header" id="appHeader"></header>
+  <main id="view" class="mx-auto w-full max-w-3xl px-4 pt-4 pb-32 md:pb-14"></main>
+  <nav class="bnav md:hidden" id="bottomNav"></nav>
+</div>
+
+<div id="sheetRoot"></div>
+<div id="toastRoot"></div>
+
+<script>
+/* ==========================================================================
+   GiftKeeper — Vanilla JS Application
+   ========================================================================== */
+'use strict';
+
+/* --------------------------------------------------------------------------
+   1. Utilities
+   -------------------------------------------------------------------------- */
+const $  = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+const esc = (s = '') => String(s).replace(/[&<>"']/g, c => (
+  { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]
+));
+
+const uid = () => (window.crypto && crypto.randomUUID)
+  ? crypto.randomUUID()
+  : 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+
+const todayStart = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
+
+const parseDate = (str) => {
+  if (!str) return null;
+  const parts = String(str).split('-').map(Number);
+  if (parts.length < 3 || !parts[0] || !parts[1] || !parts[2]) return null;
+  const d = new Date(parts[0], parts[1] - 1, parts[2]);
+  return isNaN(d.getTime()) ? null : d;
+};
+
+const toISODate = (d) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+
+const dayDiff = (a, b) => Math.round((a.getTime() - b.getTime()) / 86400000);
+
+const fmtDate = (d, opts = { month:'short', day:'numeric' }) =>
+  d ? d.toLocaleDateString(undefined, opts) : '';
+
+const initials = (name = '') => {
+  const parts = String(name).trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return '?';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+};
+
+function avatarGradient(name = '') {
+  let h = 0;
+  for (const ch of String(name)) h = (h * 31 + ch.charCodeAt(0)) % 360;
+  return `background:linear-gradient(140deg,hsl(${h} 36% 34%),hsl(${(h + 42) % 360} 40% 22%));color:#fff;`;
+}
+
+const avatarHTML = (person, size = 44) => {
+  const nm = person?.name || '?';
+  const styleSize = `width:${size}px;height:${size}px;`;
+  if (person?.photo) {
+    return `<div class="shrink-0 rounded-full overflow-hidden" style="${styleSize}">
+      <img src="${person.photo}" alt="${esc(nm)}" class="w-full h-full object-cover" />
+    </div>`;
+  }
+  return `<div class="shrink-0 rounded-full flex items-center justify-center font-semibold select-none"
+      style="${styleSize}font-size:${Math.round(size * 0.36)}px;${avatarGradient(nm)}">${esc(initials(nm))}</div>`;
+};
+
+const countdownShort = (days) => {
+  if (days === 0) return 'Today';
+  if (days === 1) return 'Tomorrow';
+  if (days < 0) return `${Math.abs(days)}d ago`;
+  if (days < 30) return `In ${days}d`;
+  if (days < 365) return `In ${Math.round(days / 30)}mo`;
+  return `In ${(days / 365).toFixed(1)}y`;
+};
+
+const countdownLong = (days) => {
+  if (days === 0) return 'Today';
+  if (days === 1) return 'Tomorrow';
+  if (days < 0) return `${Math.abs(days)} days ago`;
+  if (days < 60) return `In ${days} days`;
+  if (days < 365) { const m = Math.round(days / 30); return `In ${m} month${m > 1 ? 's' : ''}`; }
+  return `In ${(days / 365).toFixed(1)} years`;
+};
+
+function downloadFile(content, filename, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 400);
+}
+
+/** Compress an image file to a small data URL (max dimension, JPEG). */
+function compressImage(file, maxSize = 480, quality = 0.82) {
+  return new Promise((resolve, reject) => {
+    if (!file || !file.type.startsWith('image/')) { reject(new Error('Not an image')); return; }
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Read failed'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Decode failed'));
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > height && width > maxSize) { height = Math.round(height * maxSize / width); width = maxSize; }
+        else if (height >= width && height > maxSize) { width = Math.round(width * maxSize / height); height = maxSize; }
+        const canvas = document.createElement('canvas');
+        canvas.width = width; canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+/* --------------------------------------------------------------------------
+   2. IndexedDB Service
+   -------------------------------------------------------------------------- */
+const DB_NAME = 'giftkeeper';
+const DB_VERSION = 1;
+const STORES = ['people', 'occasions', 'gifts', 'notifications', 'settings'];
+
+let _dbPromise = null;
+
+function openDB() {
+  if (_dbPromise) return _dbPromise;
+  _dbPromise = new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains('people')) {
+        const s = db.createObjectStore('people', { keyPath: 'id' });
+        s.createIndex('name', 'name', { unique: false });
+        s.createIndex('relationship', 'relationship', { unique: false });
+        s.createIndex('createdAt', 'createdAt', { unique: false });
+      }
+      if (!db.objectStoreNames.contains('occasions')) {
+        const s = db.createObjectStore('occasions', { keyPath: 'id' });
+        s.createIndex('personId', 'personId', { unique: false });
+        s.createIndex('date', 'date', { unique: false });
+        s.createIndex('createdAt', 'createdAt', { unique: false });
+      }
+      if (!db.objectStoreNames.contains('gifts')) {
+        const s = db.createObjectStore('gifts', { keyPath: 'id' });
+        s.createIndex('personId', 'personId', { unique: false });
+        s.createIndex('occasionId', 'occasionId', { unique: false });
+        s.createIndex('status', 'status', { unique: false });
+        s.createIndex('createdAt', 'createdAt', { unique: false });
+      }
+      if (!db.objectStoreNames.contains('notifications')) {
+        const s = db.createObjectStore('notifications', { keyPath: 'id' });
+        s.createIndex('createdAt', 'createdAt', { unique: false });
+        s.createIndex('isRead', 'isRead', { unique: false });
+      }
+      if (!db.objectStoreNames.contains('settings')) {
+        db.createObjectStore('settings', { keyPath: 'id' });
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+  return _dbPromise;
+}
+
+const reqPromise = (req) => new Promise((res, rej) => {
+  req.onsuccess = () => res(req.result);
+  req.onerror = () => rej(req.error);
+});
+
+async function dbAll(store) {
+  const db = await openDB();
+  return reqPromise(db.transaction(store, 'readonly').objectStore(store).getAll());
+}
+
+async function dbGet(store, id) {
+  const db = await openDB();
+  return reqPromise(db.transaction(store, 'readonly').objectStore(store).get(id));
+}
+
+async function dbPut(store, obj) {
+  const db = await openDB();
+  const tx = db.transaction(store, 'readwrite');
+  tx.objectStore(store).put(obj);
+  return new Promise((res, rej) => {
+    tx.oncomplete = () => res(obj);
+    tx.onerror = () => rej(tx.error);
+    tx.onabort = () => rej(tx.error);
+  });
+}
+
+async function dbPutMany(store, items) {
+  if (!items.length) return;
+  const db = await openDB();
+  const tx = db.transaction(store, 'readwrite');
+  const os = tx.objectStore(store);
+  items.forEach(item => os.put(item));
+  return new Promise((res, rej) => {
+    tx.oncomplete = () => res();
+    tx.onerror = () => rej(tx.error);
+    tx.onabort = () => rej(tx.error);
+  });
+}
+
+async function dbDelete(store, id) {
+  const db = await openDB();
+  const tx = db.transaction(store, 'readwrite');
+  tx.objectStore(store).delete(id);
+  return new Promise((res, rej) => {
+    tx.oncomplete = () => res();
+    tx.onerror = () => rej(tx.error);
+    tx.onabort = () => rej(tx.error);
+  });
+}
+
+async function dbDeleteMany(store, ids) {
+  if (!ids.length) return;
+  const db = await openDB();
+  const tx = db.transaction(store, 'readwrite');
+  const os = tx.objectStore(store);
+  ids.forEach(id => os.delete(id));
+  return new Promise((res, rej) => {
+    tx.oncomplete = () => res();
+    tx.onerror = () => rej(tx.error);
+    tx.onabort = () => rej(tx.error);
+  });
+}
+
+async function dbClear(store) {
+  const db = await openDB();
+  const tx = db.transaction(store, 'readwrite');
+  tx.objectStore(store).clear();
+  return new Promise((res, rej) => {
+    tx.oncomplete = () => res();
+    tx.onerror = () => rej(tx.error);
+    tx.onabort = () => rej(tx.error);
+  });
+}
+
+/* --------------------------------------------------------------------------
+   3. Application State
+   -------------------------------------------------------------------------- */
+const DEFAULT_SETTINGS = {
+  id: 'app',
+  theme: 'dark',
+  remindersEnabled: true,
+  notificationPreferences: { browser: false },
+  defaultReminders: [7, 3, 1, 0],
+  budget: 0
+};
+
+const state = {
+  view: 'home',
+  params: {},
+  people: [],
+  occasions: [],
+  gifts: [],
+  notifications: [],
+  settings: { ...DEFAULT_SETTINGS },
+  ui: {
+    returnTo: 'home',
+    peopleSearch: '',
+    peopleFilter: 'All',
+    peopleSort: 'name',
+    peopleFavOnly: false,
+    giftSearch: '',
+    giftStatus: 'all',
+    giftPerson: 'all',
+    calYear: new Date().getFullYear(),
+    calMonth: new Date().getMonth(),
+    calSelected: toISODate(new Date()),
+    calFilter: 'All',
+    editingBudget: false,
+    notifFilter: 'all'
+  }
+};
+
+const RELATIONSHIPS = ['Family', 'Friend', 'Partner', 'Colleague', 'Relative', 'Other'];
+const OCCASION_TYPES = ['Birthday', 'Anniversary', 'Wedding', 'Festival', 'Graduation', 'Achievement', 'Custom'];
+const GIFT_CATEGORIES = ['Electronics', 'Fashion', 'Books', 'Beauty', 'Accessories', 'Home & Living', 'Gaming', 'Experiences', 'Handmade', 'Other'];
+const GIFT_STATUSES = ['Idea', 'Planning', 'Purchased', 'Given'];
+const STATUS_META = {
+  Idea:      { color: 'var(--info)',    bg: 'rgba(124,169,240,.14)', icon: 'lightbulb' },
+  Planning:  { color: '#D9A441',        bg: 'rgba(217,164,65,.14)',  icon: 'list-checks' },
+  Purchased: { color: 'var(--success)', bg: 'rgba(61,214,140,.14)',  icon: 'shopping-bag' },
+  Given:     { color: 'var(--accent)',  bg: 'var(--accent-soft)',    icon: 'gift' }
+};
+
+/* --------------------------------------------------------------------------
+   4. Data Loading
+   -------------------------------------------------------------------------- */
+async function loadAll() {
+  const [people, occasions, gifts, notifications, settingsArr] = await Promise.all([
+    dbAll('people'), dbAll('occasions'), dbAll('gifts'), dbAll('notifications'), dbAll('settings')
+  ]);
+  state.people = people;
+  state.occasions = occasions;
+  state.gifts = gifts;
+  state.notifications = notifications.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+  if (settingsArr && settingsArr.length) {
+    state.settings = { ...DEFAULT_SETTINGS, ...settingsArr[0] };
+  }
+}
+
+async function saveSettings(patch = {}) {
+  state.settings = { ...state.settings, ...patch, id: 'app' };
+  await dbPut('settings', state.settings);
+}
+
+async function refresh() {
+  await loadAll();
+  await syncNotifications();
+  render();
+}
+
+/* --------------------------------------------------------------------------
+   5. Domain Logic
+   -------------------------------------------------------------------------- */
+const getPerson = (id) => state.people.find(p => p.id === id) || null;
+const getOccasion = (id) => state.occasions.find(o => o.id === id) || null;
+const getGift = (id) => state.gifts.find(g => g.id === id) || null;
+
+/** Compute the next occurrence of an occasion from `from` (defaults to today). */
+function nextOccurrence(occ, from = todayStart()) {
+  const base = parseDate(occ.date);
+  if (!base) return null;
+
+  if (!occ.repeatYearly) {
+    return base.getTime() >= from.getTime() ? base : null;
+  }
+
+  const build = (year) => {
+    const daysInMonth = new Date(year, base.getMonth() + 1, 0).getDate();
+    // Feb 29 in a non-leap year falls back to Feb 28
+    return new Date(year, base.getMonth(), Math.min(base.getDate(), daysInMonth));
+  };
+
+  let next = build(from.getFullYear());
+  if (next.getTime() < from.getTime()) next = build(from.getFullYear() + 1);
+  return next;
+}
+
+/** Day-of-month an occasion lands on within a given year/month, or null. */
+function occasionDayInMonth(occ, year, month) {
+  const base = parseDate(occ.date);
+  if (!base) return null;
+  if (occ.repeatYearly) {
+    if (base.getMonth() !== month) return null;
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    return Math.min(base.getDate(), daysInMonth);
+  }
+  return (base.getFullYear() === year && base.getMonth() === month) ? base.getDate() : null;
+}
+
+function upcomingOccasions(limit = Infinity) {
+  const today = todayStart();
+  return state.occasions
+    .map(occ => {
+      const next = nextOccurrence(occ, today);
+      if (!next) return null;
+      return { occ, next, days: dayDiff(next, today) };
+    })
+    .filter(Boolean)
+    .sort((a, b) => a.days - b.days || String(a.occ.title).localeCompare(String(b.occ.title)))
+    .slice(0, limit);
+}
+
+function personNextOccasion(personId) {
+  const today = todayStart();
+  let best = null;
+  for (const occ of state.occasions) {
+    if (occ.personId !== personId) continue;
+    const next = nextOccurrence(occ, today);
+    if (!next) continue;
+    const days = dayDiff(next, today);
+    if (!best || days < best.days) best = { occ, next, days };
+  }
+  return best;
+}
+
+function personAge(person) {
+  if (!person?.birthDate) return null;
+  const bd = parseDate(person.birthDate);
+  if (!bd) return null;
+  const year = Number(person.birthYear) || bd.getFullYear();
+  const birth = new Date(year, bd.getMonth(), bd.getDate());
+  const today = todayStart();
+  let age = today.getFullYear() - birth.getFullYear();
+  const m = today.getMonth() - birth.getMonth();
+  if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
+  return age >= 0 && age < 130 ? age : null;
+}
+
+function giftTotals() {
+  const estimated = state.gifts.reduce((sum, g) => sum + (Number(g.estimatedPrice) || 0), 0);
+  const actual = state.gifts
+    .filter(g => ['Purchased', 'Given'].includes(g.status))
+    .reduce((sum, g) => sum + (Number(g.actualPrice) || Number(g.estimatedPrice) || 0), 0);
+
+  // Global budget from Settings takes priority; fall back to summing per-occasion budgets.
+  const settingsBudget = Number(state.settings?.budget) || 0;
+  const occBudget = state.occasions.reduce((sum, o) => sum + (Number(o.budget) || 0), 0);
+  const budget = settingsBudget > 0 ? settingsBudget : occBudget;
+
+  return { estimated, actual, budget, remaining: budget - actual };
+}
+
+/* --------------------------------------------------------------------------
+   6. Notifications
+   -------------------------------------------------------------------------- */
+function reminderMessage(occ, person, days) {
+  const first = person ? String(person.name).split(' ')[0] : null;
+  const what = String(occ.title || 'occasion');
+  if (days === 0) {
+    return first ? `Today is ${first}'s ${what.toLowerCase()}!` : `Today is ${what}!`;
+  }
+  const when = days === 1 ? 'tomorrow' : `in ${days} days`;
+  return first ? `${first}'s ${what.toLowerCase()} is ${when}.` : `${what} is ${when}.`;
+}
+
+async function syncNotifications() {
+  if (!state.settings.remindersEnabled) return;
+
+  const today = todayStart();
+  const existing = new Set(state.notifications.map(n => n.id));
+  const toAdd = [];
+
+  for (const occ of state.occasions) {
+    const next = nextOccurrence(occ, today);
+    if (!next) continue;
+
+    const days = dayDiff(next, today);
+    const reminders = (Array.isArray(occ.reminders) && occ.reminders.length)
+      ? occ.reminders.map(Number)
+      : (state.settings.defaultReminders || [7, 3, 1, 0]).map(Number);
+
+    if (!reminders.includes(days)) continue;
+
+    const person = getPerson(occ.personId);
+    const year = next.getFullYear();
+
+    const occKey = `occ:${occ.id}:${year}:${days}`;
+    if (!existing.has(occKey)) {
+      existing.add(occKey);
+      toAdd.push({
+        id: occKey,
+        title: occ.title || 'Occasion',
+        message: reminderMessage(occ, person, days),
+        occasionId: occ.id,
+        personId: occ.personId || '',
+        createdAt: new Date().toISOString(),
+        isRead: 0
+      });
+    }
+
+    if ([7, 3, 1].includes(days)) {
+      const hasGift = state.gifts.some(g =>
+        g.occasionId === occ.id && ['Purchased', 'Given'].includes(g.status)
+      );
+      const giftKey = `gift:${occ.id}:${year}:${days}`;
+      if (!hasGift && !existing.has(giftKey)) {
+        existing.add(giftKey);
+        const who = person ? String(person.name).split(' ')[0] : 'this occasion';
+        toAdd.push({
+          id: giftKey,
+          title: 'Gift reminder',
+          message: `You haven't purchased a gift for ${who} yet.`,
+          occasionId: occ.id,
+          personId: occ.personId || '',
+          createdAt: new Date().toISOString(),
+          isRead: 0
+        });
+      }
+    }
+  }
+
+  if (!toAdd.length) return;
+
+  await dbPutMany('notifications', toAdd);
+  state.notifications = (await dbAll('notifications'))
+    .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+
+  const prefs = state.settings.notificationPreferences || {};
+  if (prefs.browser && 'Notification' in window && Notification.permission === 'granted') {
+    toAdd.slice(0, 3).forEach(n => {
+      try { new Notification('GiftKeeper · ' + n.title, { body: n.message, tag: n.id }); } catch (e) { /* ignore */ }
+    });
+  }
+}
+
+/* --------------------------------------------------------------------------
+   7. Theme
+   -------------------------------------------------------------------------- */
+function applyTheme(theme, { animate = true } = {}) {
+  const root = document.documentElement;
+  const isLight = theme === 'light';
+  const wasLight = root.classList.contains('light');
+
+  if (animate && wasLight !== isLight) {
+    root.classList.add('theme-transitioning');
+    clearTimeout(applyTheme._timer);
+    applyTheme._timer = setTimeout(() => {
+      root.classList.remove('theme-transitioning');
+    }, 550);
+  }
+
+  root.classList.toggle('light', isLight);
+  root.classList.toggle('dark', !isLight);
+
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', isLight ? '#F7F5F1' : '#0C0C0E');
+
+  try { localStorage.setItem('gk-theme', theme); } catch (e) { /* ignore */ }
+}
+
+function initTheme() {
+  let theme = 'dark';
+  try { theme = localStorage.getItem('gk-theme') || 'dark'; } catch (e) { /* ignore */ }
+  applyTheme(theme, { animate: false });   // instant, no flash on load
+  state.settings.theme = theme;
+}
+
+async function setTheme(theme) {
+  applyTheme(theme);   // starts color crossfade + theme-transitioning
+
+  // Update only the toggle in-place — no full re-render
+  const segSlide = document.querySelector('.seg-slide');
+  if (segSlide) {
+    segSlide.setAttribute('data-active', theme === 'light' ? 'light' : 'dark');
+    segSlide.querySelectorAll('button[data-theme]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.theme === theme);
+    });
+  }
+
+  // Persist in the background (also updates state.settings.theme)
+  await saveSettings({ theme });
+}
+
+/* --------------------------------------------------------------------------
+   8. UI Primitives — Toasts, Sheets, Confirm
+   -------------------------------------------------------------------------- */
+function refreshIcons() {
+  if (window.lucide && typeof window.lucide.createIcons === 'function') {
+    try { window.lucide.createIcons(); } catch (e) { /* ignore */ }
+  }
+}
+
+function toast(message, type = 'success') {
+  const root = $('#toastRoot');
+  if (!root) return;
+  const iconName = type === 'error' ? 'alert-circle' : type === 'info' ? 'info' : 'check-circle';
+  const node = document.createElement('div');
+  node.className = `toast toast-${type}`;
+  node.innerHTML = `<i data-lucide="${iconName}" class="i-4"></i><span>${esc(message)}</span>`;
+  root.appendChild(node);
+  refreshIcons();
+  setTimeout(() => {
+    node.classList.add('out');
+    setTimeout(() => node.remove(), 300);
+  }, 2700);
+}
+
+/* ── Notification helpers ── */
+function notificationRelativeTime(isoStr) {
+  if (!isoStr) return '';
+  const d = new Date(isoStr);
+  const diffMs = Math.max(0, Date.now() - d.getTime());
+  const mins = Math.floor(diffMs / 60000);
+  const hours = Math.floor(diffMs / 3600000);
+  const days = Math.floor(diffMs / 86400000);
+  if (mins < 1) return 'Just now';
+  if (mins < 60) return `${mins}m ago`;
+  if (hours < 24) return `${hours}h ago`;
+  if (days === 1) return 'Yesterday';
+  if (days < 7) return `${days}d ago`;
+  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+}
+
+function getNotificationMeta(n) {
+  const isGift = n.id.startsWith('gift:');
+  const occ = n.occasionId ? getOccasion(n.occasionId) : null;
+  const person = n.personId ? getPerson(n.personId) : null;
+  return {
+    isGift,
+    occ,
+    person,
+    icon: isGift ? 'gift' : 'calendar-days',
+    color: isGift ? 'var(--accent)' : 'var(--info)',
+    bg: isGift ? 'var(--accent-soft)' : 'rgba(124,169,240,.14)'
+  };
+}
+
+async function markNotificationRead(id) {
+  const notif = state.notifications.find(n => n.id === id);
+  if (!notif || notif.isRead) return;
+  notif.isRead = 1;
+  await dbPut('notifications', notif);
+}
+
+async function markAllNotificationsRead() {
+  const unread = state.notifications.filter(n => !n.isRead);
+  if (!unread.length) return;
+  unread.forEach(n => { n.isRead = 1; });
+  await dbPutMany('notifications', unread);
+  render();
+  toast('All notifications marked as read');
+}
+
+async function clearReadNotifications() {
+  const readIds = state.notifications.filter(n => n.isRead).map(n => n.id);
+  if (!readIds.length) return;
+  await dbDeleteMany('notifications', readIds);
+  state.notifications = state.notifications.filter(n => !n.isRead);
+  render();
+  toast('Read notifications cleared', 'info');
+}
+
+function refreshHeaderBell() {
+  const header = $('#appHeader');
+  if (header) { header.innerHTML = headerHTML(); refreshIcons(); }
+}
+
+function notificationsContentHTML() {
+  const all = state.notifications;
+
+  if (!all.length) {
+    return `
+      <div class="empty fade-in" style="margin-top:4px">
+        <div class="empty-icon"><i data-lucide="bell-off" class="i-6"></i></div>
+        <p class="font-display text-[17px] mt-3">All quiet</p>
+        <p class="text-[12.5px] mt-1.5 max-w-[280px] mx-auto leading-relaxed" style="color:var(--muted)">
+          When a special day approaches, reminders will appear here automatically.
+        </p>
+      </div>`;
+  }
+
+  const unread = all.filter(n => !n.isRead).length;
+  const filter = state.ui.notifFilter || 'all';
+  const counts = {
+    all: all.length,
+    unread,
+    reminders: all.filter(n => n.id.startsWith('occ:')).length,
+    gifts: all.filter(n => n.id.startsWith('gift:')).length
+  };
+
+  let filtered = all;
+  if (filter === 'unread') filtered = all.filter(n => !n.isRead);
+  else if (filter === 'reminders') filtered = all.filter(n => n.id.startsWith('occ:'));
+  else if (filter === 'gifts') filtered = all.filter(n => n.id.startsWith('gift:'));
+
+  // Group by time
+  const today = todayStart();
+  const yest = new Date(today); yest.setDate(yest.getDate() - 1);
+  const weekAgo = new Date(today); weekAgo.setDate(weekAgo.getDate() - 7);
+  const groups = { today: [], yesterday: [], week: [], earlier: [] };
+
+  filtered.forEach(n => {
+    const d = new Date(n.createdAt);
+    const ds = new Date(d); ds.setHours(0, 0, 0, 0);
+    if (ds.getTime() === today.getTime()) groups.today.push(n);
+    else if (ds.getTime() === yest.getTime()) groups.yesterday.push(n);
+    else if (d >= weekAgo) groups.week.push(n);
+    else groups.earlier.push(n);
+  });
+
+  const groupOrder = [
+    { key: 'today', label: 'Today' },
+    { key: 'yesterday', label: 'Yesterday' },
+    { key: 'week', label: 'This week' },
+    { key: 'earlier', label: 'Earlier' }
+  ];
+
+  const renderNotif = (n) => {
+    const meta = getNotificationMeta(n);
+    const person = meta.person;
+    const isUnread = !n.isRead;
+
+    let quickBtn = '';
+    if (meta.isGift) {
+      quickBtn = `<button class="icon-btn notif-action-btn" data-action="notif-quick-gift"
+                    data-person="${esc(n.personId || '')}" data-id="${esc(n.id)}"
+                    aria-label="Add gift" title="Add gift">
+                    <i data-lucide="gift" class="i-3" style="color:var(--accent)"></i>
+                  </button>`;
+    } else if (person) {
+      quickBtn = `<button class="icon-btn notif-action-btn" data-action="notif-quick-view"
+                    data-id="${esc(person.id)}"
+                    aria-label="View profile" title="View profile">
+                    <i data-lucide="user" class="i-3"></i>
+                  </button>`;
+    }
+
+    return `
+      <div class="notif-card ${isUnread ? 'is-unread' : 'is-read'}"
+           data-action="notif-open" data-id="${esc(n.id)}" role="button" tabindex="0">
+        <div class="notif-icon" style="background:${meta.bg};color:${meta.color};border:1px solid var(--border)">
+          <i data-lucide="${meta.icon}" class="i-4"></i>
+        </div>
+        <div class="notif-body">
+          <div class="notif-top">
+            <p class="notif-title">${esc(n.title)}</p>
+            ${isUnread ? '<span class="notif-dot-inline"></span>' : ''}
+          </div>
+          <p class="notif-msg">${esc(n.message)}</p>
+          <div class="notif-meta">
+            ${person ? `<span class="notif-person">${avatarHTML(person, 16)}<span>${esc(person.name)}</span></span><span>·</span>` : ''}
+            <span>${notificationRelativeTime(n.createdAt)}</span>
+          </div>
+        </div>
+        ${quickBtn}
+      </div>`;
+  };
+
+  const groupsHTML = groupOrder.map(g => {
+    const items = groups[g.key];
+    if (!items.length) return '';
+    return `
+      <div class="notif-group">
+        <div class="notif-group-title">
+          ${g.label}
+          <span class="notif-group-count">${items.length}</span>
+        </div>
+        <div class="space-y-2">${items.map(renderNotif).join('')}</div>
+      </div>`;
+  }).join('');
+
+  const filterChips = [
+    { key: 'all', label: 'All', count: counts.all },
+    { key: 'unread', label: 'Unread', count: counts.unread },
+    { key: 'reminders', label: 'Reminders', count: counts.reminders },
+    { key: 'gifts', label: 'Gift alerts', count: counts.gifts }
+  ];
+
+  return `
+    <div class="notif-toolbar">
+      <div class="notif-toolbar-stats">
+        <strong>${unread}</strong> unread<span class="notif-sep">·</span>${all.length} total
+      </div>
+      <div class="notif-toolbar-actions">
+        ${unread ? `<button class="notif-text-btn" data-action="notif-mark-all-read">
+          <i data-lucide="check-check" class="i-3"></i>Mark all read
+        </button>` : ''}
+        ${all.some(n => n.isRead) ? `<button class="notif-text-btn" data-action="notif-clear-read">
+          <i data-lucide="trash-2" class="i-3"></i>Clear read
+        </button>` : ''}
+      </div>
+    </div>
+
+    <div class="notif-filters">
+      ${filterChips.map(f => `
+        <button class="chip ${filter === f.key ? 'active' : ''}"
+                data-action="notif-filter" data-filter="${f.key}">
+          ${f.label}${f.count ? ` <span style="opacity:.55;font-weight:500">${f.count}</span>` : ''}
+        </button>
+      `).join('')}
+    </div>
+
+    ${filtered.length
+      ? `<div>${groupsHTML}</div>`
+      : emptyState('search', 'No matches', 'No notifications in this filter.')}
+  `;
+}
+
+function openNotifications() {
+  closeAllSheets();
+
+  const wrap = openSheet({
+    title: 'Notifications',
+    content: `<div id="notifContent">${notificationsContentHTML()}</div>`,
+    onMount: (w) => {
+      const content = w.querySelector('#notifContent');
+      const rerender = () => {
+        content.innerHTML = notificationsContentHTML();
+        refreshIcons();
+      };
+
+      content.addEventListener('click', async (e) => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const action = btn.dataset.action;
+
+        if (action === 'notif-filter') {
+          state.ui.notifFilter = btn.dataset.filter || 'all';
+          rerender();
+          return;
+        }
+
+        if (action === 'notif-mark-all-read') {
+          await markAllNotificationsRead();
+          rerender();
+          return;
+        }
+
+        if (action === 'notif-clear-read') {
+          await clearReadNotifications();
+          rerender();
+          return;
+        }
+
+        if (action === 'notif-quick-gift') {
+          const personId = btn.dataset.person || '';
+          const nid = btn.dataset.id;
+          if (nid) {
+            await markNotificationRead(nid);
+            refreshHeaderBell();
+          }
+          closeSheet(w);
+          setTimeout(() => openGiftForm(null, personId || null), 300);
+          return;
+        }
+
+        if (action === 'notif-quick-view') {
+          const personId = btn.dataset.id;
+          if (!personId) return;
+          closeSheet(w);
+          state.ui.returnTo = state.view === 'person' ? 'people' : state.view;
+          setTimeout(() => navigate('person', { id: personId }), 300);
+          return;
+        }
+
+        if (action === 'notif-open') {
+          const nid = btn.dataset.id;
+          const notif = state.notifications.find(n => n.id === nid);
+          if (!notif) return;
+
+          if (!notif.isRead) {
+            await markNotificationRead(nid);
+            refreshHeaderBell();
+          }
+
+          closeSheet(w);
+          state.ui.returnTo = state.view === 'person' ? 'people' : state.view;
+
+          if (notif.personId) {
+            setTimeout(() => navigate('person', { id: notif.personId }), 300);
+          } else if (notif.occasionId) {
+            setTimeout(() => openOccasionForm(notif.occasionId), 300);
+          }
+          return;
+        }
+      });
+    }
+  });
+
+  return wrap;
+}
+
+/* ── Body scroll lock (ref-counted for nested sheets) ── */
+let _scrollLockCount = 0;
+let _savedScrollY = 0;
+
+function lockScroll() {
+  if (_scrollLockCount === 0) {
+    _savedScrollY = window.scrollY || window.pageYOffset || 0;
+    document.body.style.top = `-${_savedScrollY}px`;
+    document.body.classList.add('scroll-locked');
+  }
+  _scrollLockCount++;
+}
+
+function unlockScroll() {
+  _scrollLockCount = Math.max(0, _scrollLockCount - 1);
+  if (_scrollLockCount === 0) {
+    document.body.classList.remove('scroll-locked');
+    document.body.style.top = '';
+    // Restore exact position (instant, no smooth scroll)
+    window.scrollTo(0, _savedScrollY);
+  }
+}
+
+function openSheet({ title, content, onMount, footer = '' }) {
+  const root = $('#sheetRoot');
+  const wrap = document.createElement('div');
+  wrap.className = 'sheet-wrap';
+  wrap.innerHTML = `
+    <div class="sheet-backdrop" data-sheet-close></div>
+    <div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+      <div class="sheet-handle"></div>
+      <div class="flex items-center justify-between gap-3 px-5 pb-2 pt-1">
+        <h2 class="font-display text-[19px] truncate">${esc(title)}</h2>
+        <button class="icon-btn" data-sheet-close aria-label="Close">
+          <i data-lucide="x" class="i-4"></i>
+        </button>
+      </div>
+      <div class="px-5 pb-6">${content}</div>
+      ${footer}
+    </div>`;
+  root.appendChild(wrap);
+  lockScroll();
+  requestAnimationFrame(() => wrap.classList.add('open'));
+  refreshIcons();
+
+  wrap.addEventListener('click', (e) => {
+    if (e.target.closest('[data-sheet-close]')) closeSheet(wrap);
+  });
+
+  if (typeof onMount === 'function') onMount(wrap);
+  return wrap;
+}
+
+function closeSheet(wrap) {
+  if (!wrap || !wrap.parentNode) return;
+  wrap.classList.remove('open');
+  setTimeout(() => {
+    wrap.dispatchEvent(new Event('sheet:closed'));
+    wrap.remove();
+    unlockScroll();
+  }, 280);
+}
+
+function closeAllSheets() {
+  $$('.sheet-wrap').forEach(closeSheet);
+}
+
+function confirmDialog({ title, message, confirmText = 'Delete', danger = true }) {
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (val) => { if (!settled) { settled = true; resolve(val); } };
+
+    const wrap = openSheet({
+      title,
+      content: `
+        <p class="text-[13.5px] leading-relaxed mb-5" style="color:var(--muted)">${esc(message)}</p>
+        <div class="flex gap-2">
+          <button class="btn btn-ghost flex-1" data-sheet-close type="button">Cancel</button>
+          <button class="btn ${danger ? 'btn-danger' : 'btn-primary'} flex-1" id="gkConfirmYes" type="button">${esc(confirmText)}</button>
+        </div>`,
+      onMount: (w) => {
+        w.querySelector('#gkConfirmYes').addEventListener('click', () => {
+          finish(true);
+          closeSheet(w);
+        });
+        w.addEventListener('sheet:closed', () => finish(false));
+      }
+    });
+    return wrap;
+  });
+}
+
+/* --------------------------------------------------------------------------
+   9. Shared HTML Fragments
+   -------------------------------------------------------------------------- */
+const field = (label, inner, hint = '') => `
+  <label class="block mb-3.5">
+    <span class="lbl">${label}</span>
+    ${inner}
+    ${hint ? `<span class="hint">${hint}</span>` : ''}
+  </label>`;
+
+const emptyState = (icon, title, text, btnLabel = '', action = '') => `
+  <div class="empty fade-in">
+    <div class="empty-icon"><i data-lucide="${icon}" class="i-6"></i></div>
+    <p class="font-display text-[17px] mt-3">${esc(title)}</p>
+    <p class="text-[12.5px] mt-1.5 max-w-[270px] mx-auto leading-relaxed" style="color:var(--muted)">${esc(text)}</p>
+    ${btnLabel ? `<button class="btn btn-primary mt-4" data-action="${action}">${esc(btnLabel)}</button>` : ''}
+  </div>`;
+
+const statusPill = (status) => {
+  const meta = STATUS_META[status] || STATUS_META.Idea;
+  return `<span class="pill" style="background:${meta.bg};color:${meta.color}">
+    <i data-lucide="${meta.icon}" class="i-3"></i>${esc(status)}
+  </span>`;
+};
+
+const typeIcon = (type) => {
+  const map = {
+    Birthday: 'cake', Anniversary: 'heart', Wedding: 'gem', Festival: 'sparkles',
+    Graduation: 'graduation-cap', Achievement: 'trophy', Custom: 'star'
+  };
+  return map[type] || 'star';
+};
+
+/* --------------------------------------------------------------------------
+   10. Header & Navigation
+   -------------------------------------------------------------------------- */
+function headerHTML() {
+  const v = state.view;
+
+  if (v === 'home') {
+    const hour = new Date().getHours();
+    const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : hour < 22 ? 'Good evening' : 'Good night';
+    const dateStr = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+    const unread = state.notifications.filter(n => !n.isRead).length;
+
+    return `
+      <div class="mx-auto w-full max-w-3xl px-4 py-3.5">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="h-1.5 w-1.5 rounded-full" style="background:var(--accent)"></span>
+              <span class="text-[10px] uppercase tracking-[0.2em] font-bold" style="color:var(--muted)">GiftKeeper</span>
+            </div>
+            <h1 class="font-display text-[25px] leading-tight mt-1">${greeting}</h1>
+            <p class="text-[12px] mt-0.5" style="color:var(--muted)">${esc(dateStr)} · Let's make someone's day special.</p>
+          </div>
+          <div class="flex items-center gap-2 pt-1">
+            <button class="icon-btn relative" data-action="open-notifications" aria-label="Notifications">
+              <i data-lucide="bell" class="i-5"></i>
+              ${unread ? `<span class="notif-dot">${unread > 9 ? '9+' : unread}</span>` : ''}
+            </button>
+            <button class="icon-btn" data-action="open-settings" aria-label="Settings">
+              <i data-lucide="settings" class="i-4"></i>
+            </button>
+          </div>
+        </div>
+        ${desktopNavHTML()}
+      </div>`;
+  }
+
+  if (v === 'people') {
+    return `
+      <div class="mx-auto w-full max-w-3xl px-4 py-3.5">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <h1 class="font-display text-[24px] leading-tight">People</h1>
+            <p class="text-[12px] mt-0.5" style="color:var(--muted)">${state.people.length} ${state.people.length === 1 ? 'person' : 'people'} saved</p>
+          </div>
+          <button class="icon-btn" data-action="add-person" aria-label="Add person">
+            <i data-lucide="plus" class="i-5"></i>
+          </button>
+        </div>
+        ${desktopNavHTML()}
+      </div>`;
+  }
+
+  if (v === 'person') {
+    const p = getPerson(state.params.id);
+    return `
+      <div class="mx-auto w-full max-w-3xl px-4 py-3.5">
+        <div class="flex items-center justify-between gap-3">
+          <button class="icon-btn" data-action="back" aria-label="Back">
+            <i data-lucide="arrow-left" class="i-5"></i>
+          </button>
+          <p class="text-[13px] font-semibold truncate flex-1 text-center">${esc(p?.name || 'Person')}</p>
+          <button class="icon-btn" data-action="edit-person" data-id="${esc(state.params.id || '')}" aria-label="Edit">
+            <i data-lucide="pencil" class="i-4"></i>
+          </button>
+        </div>
+      </div>`;
+  }
+
+  if (v === 'gifts') {
+    return `
+      <div class="mx-auto w-full max-w-3xl px-4 py-3.5">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <h1 class="font-display text-[24px] leading-tight">Gifts</h1>
+            <p class="text-[12px] mt-0.5" style="color:var(--muted)">${state.gifts.length} ${state.gifts.length === 1 ? 'gift' : 'gifts'} tracked</p>
+          </div>
+          <button class="icon-btn" data-action="add-gift" aria-label="Add gift">
+            <i data-lucide="plus" class="i-5"></i>
+          </button>
+        </div>
+        ${desktopNavHTML()}
+      </div>`;
+  }
+
+  if (v === 'calendar') {
+    return `
+      <div class="mx-auto w-full max-w-3xl px-4 py-3.5">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <h1 class="font-display text-[24px] leading-tight">Calendar</h1>
+            <p class="text-[12px] mt-0.5" style="color:var(--muted)">Your occasions at a glance</p>
+          </div>
+          <button class="icon-btn" data-action="open-settings" aria-label="Settings">
+            <i data-lucide="settings" class="i-4"></i>
+          </button>
+        </div>
+        ${desktopNavHTML()}
+      </div>`;
+  }
+
+  if (v === 'settings') {
+    return `
+      <div class="mx-auto w-full max-w-3xl px-4 py-3.5">
+        <div class="flex items-center justify-between gap-3">
+          <button class="icon-btn" data-action="back" aria-label="Back">
+            <i data-lucide="arrow-left" class="i-5"></i>
+          </button>
+          <p class="text-[13px] font-semibold flex-1 text-center">Settings</p>
+          <div style="width:38px"></div>
+        </div>
+      </div>`;
+  }
+
+  return '';
+}
+
+function desktopNavHTML() {
+  const items = [
+    { view: 'home', label: 'Home', icon: 'home' },
+    { view: 'people', label: 'People', icon: 'users' },
+    { view: 'gifts', label: 'Gifts', icon: 'gift' },
+    { view: 'calendar', label: 'Calendar', icon: 'calendar-days' }
+  ];
+  const active = state.view === 'person' ? 'people' : state.view;
+  return `
+    <div class="hidden md:flex items-center gap-1.5 mt-3">
+      ${items.map(it => `
+        <button class="chip ${active === it.view ? 'active' : ''}" data-action="nav" data-view="${it.view}">
+          <i data-lucide="${it.icon}" class="i-4"></i>${it.label}
+        </button>`).join('')}
+    </div>`;
+}
+
+function bottomNavHTML() {
+  const items = [
+    { view: 'home', label: 'Home', icon: 'home' },
+    { view: 'people', label: 'People', icon: 'users' },
+    { view: 'gifts', label: 'Gifts', icon: 'gift' },
+    { view: 'calendar', label: 'Calendar', icon: 'calendar-days' }
+  ];
+  const active = state.view === 'person' ? 'people' : state.view;
+  return `<div class="mx-auto max-w-3xl flex items-stretch px-2">
+    ${items.map(it => `
+      <button class="nav-item ${active === it.view ? 'active' : ''}" data-action="nav" data-view="${it.view}">
+        <i data-lucide="${it.icon}" class="i-5"></i>
+        <span>${it.label}</span>
+      </button>`).join('')}
+  </div>`;
+}
+
+/* --------------------------------------------------------------------------
+   11. Views
+   -------------------------------------------------------------------------- */
+
+/* ---------- Home ---------- */
+function homeView() {
+  const up = upcomingOccasions(4);
+  const totalPeople = state.people.length;
+  const giftIdeas = state.gifts.filter(g => g.status === 'Idea' || g.status === 'Planning').length;
+  const purchased = state.gifts.filter(g => ['Purchased', 'Given'].includes(g.status)).length;
+
+  const stats = [
+    { label: 'People',    value: totalPeople, icon: 'users',         action: 'nav', view: 'people'   },
+    { label: 'Upcoming',  value: up.length,   icon: 'calendar-days', action: 'nav', view: 'calendar' },
+    { label: 'Gift Ideas',value: giftIdeas,   icon: 'lightbulb',     action: 'nav', view: 'gifts'    },
+    { label: 'Purchased', value: purchased,   icon: 'shopping-bag',  action: 'nav', view: 'gifts'    }
+  ];
+
+  const todays = up.filter(x => x.days === 0);
+  const nextBig = up[0];
+  const nextPerson = nextBig ? getPerson(nextBig.occ.personId) : null;
+
+  return `
+    <div class="fade-in space-y-5">
+
+      <!-- Hero: next moment -->
+      <section class="hero-card p-5">
+        <div class="relative z-[1]">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-[0.14em]"
+                style="background:var(--accent-soft);color:var(--accent);border:1px solid var(--border)">
+            <i data-lucide="sparkles" class="i-3"></i> Next moment
+          </span>
+
+          ${nextBig ? `
+            <p class="font-display text-[24px] leading-tight mt-3">
+              ${nextBig.days === 0 ? 'Today is the day.' :
+                nextBig.days === 1 ? 'Tomorrow is special.' :
+                `Something special in ${nextBig.days} days.`}
+            </p>
+            <p class="text-[12.5px] mt-1.5 max-w-[320px]" style="color:var(--muted)">
+              ${esc(nextPerson?.name || nextBig.occ.title)} · ${esc(nextBig.occ.title)} · ${fmtDate(nextBig.next, { month:'short', day:'numeric' })}
+            </p>
+            <div class="flex flex-wrap gap-2 mt-4">
+              <button class="btn btn-primary btn-sm" data-action="add-gift" data-person="${esc(nextBig.occ.personId || '')}">
+                <i data-lucide="gift" class="i-3"></i>Add a gift
+              </button>
+              ${nextPerson ? `
+                <button class="btn btn-ghost btn-sm" data-action="view-person" data-id="${esc(nextPerson.id)}">
+                  <i data-lucide="user" class="i-3"></i>View profile
+                </button>` : ''}
+            </div>
+          ` : `
+            <p class="font-display text-[24px] leading-tight mt-3">A blank page, ready to fill.</p>
+            <p class="text-[12.5px] mt-1.5 max-w-[320px]" style="color:var(--muted)">
+              Add your first person or occasion and GiftKeeper will take it from here.
+            </p>
+            <div class="flex flex-wrap gap-2 mt-4">
+              <button class="btn btn-primary btn-sm" data-action="add-person">
+                <i data-lucide="user-plus" class="i-3"></i>Add person
+              </button>
+              <button class="btn btn-ghost btn-sm" data-action="add-occasion">
+                <i data-lucide="calendar-plus" class="i-3"></i>Add occasion
+              </button>
+            </div>
+          `}
+        </div>
+      </section>
+
+      <!-- Today strip -->
+      ${todays.length ? `
+        <div class="card p-4" style="border-color:var(--accent);background:linear-gradient(180deg,var(--accent-soft),transparent)">
+          <div class="flex items-center gap-2 mb-2">
+            <i data-lucide="party-popper" class="i-4" style="color:var(--accent)"></i>
+            <p class="text-[11px] font-bold uppercase tracking-[0.14em]" style="color:var(--accent)">Today</p>
+          </div>
+          ${todays.map(t => {
+            const p = getPerson(t.occ.personId);
+            return `<div class="flex items-center gap-3 mt-2">
+              ${avatarHTML(p, 38)}
+              <div class="min-w-0 flex-1">
+                <p class="text-[14px] font-semibold truncate">${esc(p ? p.name : t.occ.title)}</p>
+                <p class="text-[12px] truncate" style="color:var(--muted)">${esc(t.occ.title)} · Today</p>
+              </div>
+              <button class="btn btn-primary btn-sm" data-action="add-gift" data-person="${esc(t.occ.personId || '')}">Gift</button>
+            </div>`;
+          }).join('')}
+        </div>` : ''}
+
+      <!-- Stats -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5">
+        ${stats.map(s => `
+          <button class="card stat-card p-3.5 text-left" data-action="${s.action}" data-view="${s.view || ''}">
+            <div class="flex items-center justify-between mb-3">
+              <span class="stat-icon"><i data-lucide="${s.icon}" class="i-4"></i></span>
+              <i data-lucide="arrow-up-right" class="i-3" style="color:var(--muted);opacity:.55"></i>
+            </div>
+            <p class="font-display text-[28px] leading-none">${s.value}</p>
+            <p class="text-[10.5px] font-semibold uppercase tracking-[0.1em] mt-1.5" style="color:var(--muted)">${s.label}</p>
+          </button>`).join('')}
+      </div>
+
+      <!-- Quick actions -->
+      <div>
+        <h2 class="font-display text-[17px] mb-2.5 px-0.5"><span class="section-rule"></span>Quick actions</h2>
+        <div class="grid grid-cols-4 gap-2">
+          ${[
+            { a: 'add-person',   icon: 'user-plus',     label: 'Person'   },
+            { a: 'add-gift',     icon: 'gift',          label: 'Gift'     },
+            { a: 'add-occasion', icon: 'calendar-plus', label: 'Occasion' },
+            { a: 'nav', view: 'calendar', icon: 'calendar-days', label: 'Calendar' }
+          ].map(q => `
+            <button class="card-2 py-3.5 flex flex-col items-center gap-2 transition active:scale-[.97]"
+              data-action="${q.a}" ${q.view ? `data-view="${q.view}"` : ''}>
+              <i data-lucide="${q.icon}" class="i-5" style="color:var(--accent)"></i>
+              <span class="text-[10.5px] font-semibold" style="color:var(--muted)">${q.label}</span>
+            </button>`).join('')}
+        </div>
+      </div>
+
+      <!-- Upcoming occasions -->
+      <div>
+        <div class="flex items-center justify-between mb-2.5 px-0.5">
+          <h2 class="font-display text-[17px]"><span class="section-rule"></span>Upcoming occasions</h2>
+          ${up.length ? `<button class="text-[11.5px] font-semibold" style="color:var(--accent)" data-action="nav" data-view="calendar">View all →</button>` : ''}
+        </div>
+        ${up.length ? `<div class="space-y-2.5">${up.map(upcomingCardHTML).join('')}</div>`
+          : emptyState('calendar-days', 'No upcoming occasions', 'Add a birthday or anniversary and it will show up here automatically.', 'Add Occasion', 'add-occasion')}
+      </div>
+
+      <!-- Gift reminders -->
+      ${giftReminderSectionHTML()}
+    </div>`;
+}
+
+function upcomingCardHTML(item) {
+  const p = getPerson(item.occ.personId);
+  const isToday = item.days === 0;
+  const d = item.next;
+  const monthLbl = d.toLocaleDateString(undefined, { month: 'short' });
+  const weekday = d.toLocaleDateString(undefined, { weekday: 'short' });
+
+  // Whole card opens the person's profile (or edits the occasion if it has no person)
+  const cardAction = p
+    ? `data-action="view-person" data-id="${esc(p.id)}"`
+    : `data-action="edit-occasion" data-id="${esc(item.occ.id)}"`;
+
+  return `
+    <div class="card p-3 flex items-center gap-3 transition active:scale-[.99] cursor-pointer"
+         ${cardAction} role="button" tabindex="0"
+         ${isToday ? 'style="border-color:var(--accent);background:linear-gradient(90deg,var(--accent-soft),transparent)"' : ''}>
+      <div class="shrink-0 rounded-xl flex flex-col items-center justify-center"
+           style="width:46px;height:52px;
+                  background:${isToday ? 'var(--accent)' : 'var(--surface-2)'};
+                  color:${isToday ? 'var(--accent-ink)' : 'var(--text)'};
+                  border:1px solid ${isToday ? 'transparent' : 'var(--border)'}">
+        <span class="text-[9px] font-bold uppercase tracking-[0.08em]" style="opacity:.8">${monthLbl}</span>
+        <span class="font-display text-[18px] leading-none">${d.getDate()}</span>
+      </div>
+
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center gap-1.5">
+          <p class="text-[14px] font-semibold truncate">${esc(p ? p.name : item.occ.title)}</p>
+          ${p && p.isFavourite ? `<i data-lucide="star" class="i-3 star-filled" style="color:var(--accent)"></i>` : ''}
+        </div>
+        <p class="text-[12px] truncate" style="color:var(--muted)">
+          ${esc(item.occ.title)} · ${weekday}
+        </p>
+      </div>
+
+      <div class="flex flex-col items-end gap-1.5 shrink-0">
+        <span class="pill"
+              style="background:${isToday ? 'var(--accent-soft)' : 'var(--surface-2)'};
+                     color:${isToday ? 'var(--accent)' : 'var(--muted)'}">
+          ${countdownShort(item.days)}
+        </span>
+        <div class="flex gap-1">
+          <button class="icon-btn" style="width:30px;height:30px;border-radius:9px"
+                  data-action="add-gift" data-person="${esc(item.occ.personId || '')}"
+                  aria-label="Gift idea" title="Gift idea">
+            <i data-lucide="gift" class="i-3"></i>
+          </button>
+          <button class="icon-btn" style="width:30px;height:30px;border-radius:9px"
+                  data-action="edit-occasion"
+                  data-id="${esc(item.occ.id)}"
+                  aria-label="Edit occasion"
+                  title="Edit occasion">
+            <i data-lucide="pencil" class="i-3"></i>
+          </button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function giftReminderSectionHTML() {
+  const up = upcomingOccasions(12);
+  const rows = [];
+  for (const item of up) {
+    const gifts = state.gifts.filter(g => g.occasionId === item.occ.id && g.status !== 'Given');
+    for (const g of gifts) {
+      rows.push({ gift: g, occ: item.occ, days: item.days });
+    }
+  }
+  const limited = rows.sort((a, b) => a.days - b.days).slice(0, 4);
+  if (!limited.length) return '';
+
+  return `
+    <div>
+      <div class="flex items-center justify-between mb-2.5 px-0.5">
+        <h2 class="font-display text-[17px]"><span class="section-rule"></span>Gift reminders</h2>
+        <button class="text-[11.5px] font-semibold" style="color:var(--accent)" data-action="nav" data-view="gifts">All gifts →</button>
+      </div>
+      <div class="space-y-2.5">
+        ${limited.map(r => {
+          const p = getPerson(r.gift.personId);
+          return `
+            <div class="card p-3 flex items-center gap-3" data-action="edit-gift" data-id="${esc(r.gift.id)}" role="button" tabindex="0">
+              ${giftThumbHTML(r.gift, 42)}
+              <div class="min-w-0 flex-1">
+                <p class="text-[13.5px] font-semibold truncate">${esc(r.gift.name)}</p>
+                <p class="text-[11.5px] truncate" style="color:var(--muted)">
+                  ${esc(p ? p.name : 'General')} · ${r.gift.estimatedPrice ? '₹' + Number(r.gift.estimatedPrice).toLocaleString() : 'No price'}
+                </p>
+              </div>
+              <div class="shrink-0 flex flex-col items-end gap-1">
+                ${statusPill(r.gift.status)}
+                <span class="text-[10px] font-semibold" style="color:var(--muted)">${countdownShort(r.days)}</span>
+              </div>
+            </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+}
+
+function giftThumbHTML(gift, size = 44) {
+  if (gift.image) {
+    return `<div class="shrink-0 rounded-xl overflow-hidden" style="width:${size}px;height:${size}px">
+      <img src="${gift.image}" alt="" class="w-full h-full object-cover" />
+    </div>`;
+  }
+  return `<div class="shrink-0 rounded-xl flex items-center justify-center" style="width:${size}px;height:${size}px;background:var(--surface-2);color:var(--muted)">
+    <i data-lucide="gift" class="i-5"></i>
+  </div>`;
+}
+
+/* ---------- People ---------- */
+function peopleView() {
+  const relationships = [...new Set(state.people.map(p => p.relationship).filter(Boolean))].sort();
+  const favourites = state.people.filter(p => p.isFavourite).length;
+  const now = todayStart();
+  const thisMonth = state.people.filter(p => {
+    const nx = personNextOccasion(p.id);
+    if (!nx) return false;
+    return nx.next.getMonth() === now.getMonth() && nx.next.getFullYear() === now.getFullYear();
+  }).length;
+
+  const relCounts = { All: state.people.length };
+  relationships.forEach(r => { relCounts[r] = state.people.filter(p => p.relationship === r).length; });
+
+  const sortLabel = state.ui.peopleSort === 'name' ? 'A–Z'
+    : state.ui.peopleSort === 'recent' ? 'Recent' : 'By date';
+  const sortIcon = state.ui.peopleSort === 'name' ? 'arrow-down-a-z'
+    : state.ui.peopleSort === 'recent' ? 'clock' : 'calendar-clock';
+
+  return `
+    <div class="fade-in space-y-4">
+
+      <!-- Stats strip -->
+      <div class="grid grid-cols-3 gap-2.5">
+        <div class="card stat-card p-3.5">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="stat-icon"><i data-lucide="users" class="i-4"></i></span>
+          </div>
+          <p class="font-display text-[24px] leading-none">${state.people.length}</p>
+          <p class="text-[10px] font-semibold uppercase tracking-[0.1em] mt-1.5" style="color:var(--muted)">People</p>
+        </div>
+        <div class="card stat-card p-3.5">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="stat-icon"><i data-lucide="star" class="i-4"></i></span>
+          </div>
+          <p class="font-display text-[24px] leading-none">${favourites}</p>
+          <p class="text-[10px] font-semibold uppercase tracking-[0.1em] mt-1.5" style="color:var(--muted)">Favourites</p>
+        </div>
+        <div class="card stat-card p-3.5">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="stat-icon"><i data-lucide="calendar-days" class="i-4"></i></span>
+          </div>
+          <p class="font-display text-[24px] leading-none">${thisMonth}</p>
+          <p class="text-[10px] font-semibold uppercase tracking-[0.1em] mt-1.5" style="color:var(--muted)">This month</p>
+        </div>
+      </div>
+
+      <!-- Search -->
+      <div class="relative">
+        <i data-lucide="search" class="i-4 absolute left-3.5 top-1/2 -translate-y-1/2" style="color:var(--muted)"></i>
+        <input class="inp pl-10" id="peopleSearchInput" data-input="people-search"
+          placeholder="Search name, relationship, interests…" value="${esc(state.ui.peopleSearch)}" autocomplete="off" />
+      </div>
+
+      <!-- Filter chips -->
+      <div class="flex items-center gap-2 overflow-x-auto pb-1" style="scrollbar-width:none">
+        <button class="chip ${state.ui.peopleFavOnly ? 'active' : ''}" data-action="toggle-fav-filter">
+          <i data-lucide="star" class="i-3"></i>Favourites
+        </button>
+        <button class="chip ${state.ui.peopleFilter === 'All' ? 'active' : ''}" data-action="people-filter" data-rel="All">
+          All <span style="opacity:.55;font-weight:500">${relCounts.All}</span>
+        </button>
+        ${relationships.map(r => `
+          <button class="chip ${state.ui.peopleFilter === r ? 'active' : ''}" data-action="people-filter" data-rel="${esc(r)}">
+            ${esc(r)} <span style="opacity:.55;font-weight:500">${relCounts[r]}</span>
+          </button>
+        `).join('')}
+      </div>
+
+      <!-- Sort row -->
+      <div class="flex items-center justify-between px-0.5">
+        <span class="text-[10.5px] font-bold uppercase tracking-[0.14em]" style="color:var(--muted)">Directory</span>
+        <button class="chip" data-action="cycle-people-sort">
+          <i data-lucide="${sortIcon}" class="i-3"></i>${sortLabel}
+        </button>
+      </div>
+
+      <div id="peopleList">${peopleListHTML()}</div>
+    </div>`;
+}
+
+function filterAndSortPeople() {
+  let list = [...state.people];
+  const q = state.ui.peopleSearch.trim().toLowerCase();
+
+  if (q) {
+    list = list.filter(p =>
+      String(p.name || '').toLowerCase().includes(q) ||
+      String(p.relationship || '').toLowerCase().includes(q) ||
+      String(p.familyType || '').toLowerCase().includes(q) ||
+      String(p.interests || '').toLowerCase().includes(q) ||
+      String(p.hobbies || '').toLowerCase().includes(q)
+    );
+  }
+  if (state.ui.peopleFavOnly) list = list.filter(p => p.isFavourite);
+  if (state.ui.peopleFilter !== 'All') list = list.filter(p => p.relationship === state.ui.peopleFilter);
+
+  if (state.ui.peopleSort === 'name') {
+    list.sort((a, b) => String(a.name).localeCompare(String(b.name)));
+  } else if (state.ui.peopleSort === 'recent') {
+    list.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+  } else {
+    list.sort((a, b) => {
+      const na = personNextOccasion(a.id);
+      const nb = personNextOccasion(b.id);
+      if (!na && !nb) return String(a.name).localeCompare(String(b.name));
+      if (!na) return 1;
+      if (!nb) return -1;
+      return na.days - nb.days;
+    });
+  }
+  return list;
+}
+
+function peopleListHTML() {
+  if (!state.people.length) {
+    return `
+      <div class="empty fade-in">
+        <div class="empty-icon"><i data-lucide="users" class="i-6"></i></div>
+        <p class="font-display text-[17px] mt-3">Your circle starts here</p>
+        <p class="text-[12.5px] mt-1.5 max-w-[280px] mx-auto leading-relaxed" style="color:var(--muted)">
+          Add the people who matter most. GiftKeeper will remember their birthdays, anniversaries, and gift ideas.
+        </p>
+        <button class="btn btn-primary mt-4" data-action="add-person">
+          <i data-lucide="user-plus" class="i-4"></i>Add your first person
+        </button>
+      </div>`;
+  }
+
+  const list = filterAndSortPeople();
+
+  if (!list.length) {
+    return emptyState('search', 'No matches', 'Try a different search or clear your filters.');
+  }
+
+  // Alphabetical grouping when sorted by name
+  if (state.ui.peopleSort === 'name' && list.length > 1) {
+    const groups = {};
+    list.forEach(p => {
+      const letter = (String(p.name || '?').charAt(0) || '#').toUpperCase();
+      (groups[letter] = groups[letter] || []).push(p);
+    });
+    const letters = Object.keys(groups).sort();
+    return `<div class="space-y-4">
+      ${letters.map(letter => `
+        <div>
+          <div class="flex items-center gap-2.5 mb-2 px-0.5">
+            <span class="text-[11px] font-bold tracking-[0.16em]" style="color:var(--accent)">${esc(letter)}</span>
+            <div class="flex-1 h-px" style="background:var(--border)"></div>
+            <span class="text-[10px] font-medium" style="color:var(--muted);opacity:.6">${groups[letter].length}</span>
+          </div>
+          <div class="space-y-2">${groups[letter].map(personCardHTML).join('')}</div>
+        </div>
+      `).join('')}
+    </div>`;
+  }
+
+  return `<div class="space-y-2">${list.map(personCardHTML).join('')}</div>`;
+}
+
+function personCardHTML(p) {
+  const nx = personNextOccasion(p.id);
+  const age = personAge(p);
+  const rel = p.relationship || '—';
+  const famPart = p.familyType ? ' · ' + esc(p.familyType) : '';
+  const isFav = !!p.isFavourite;
+  const isToday = !!(nx && nx.days === 0);
+
+  const cardStyle = isToday
+    ? 'border-color:var(--accent);background:linear-gradient(90deg,var(--accent-soft) 0%,transparent 60%)'
+    : (isFav ? 'background:linear-gradient(90deg,var(--accent-soft) 0%,transparent 45%)' : '');
+
+  let badge;
+  if (nx) {
+    const d = nx.next;
+    const monthLbl = d.toLocaleDateString(undefined, { month: 'short' });
+    badge = `
+      <div class="shrink-0 rounded-xl flex flex-col items-center justify-center"
+           style="width:46px;height:52px;
+                  background:${isToday ? 'var(--accent)' : 'var(--surface-2)'};
+                  color:${isToday ? 'var(--accent-ink)' : 'var(--text)'};
+                  border:1px solid ${isToday ? 'transparent' : 'var(--border)'}">
+        <span class="text-[9px] font-bold uppercase tracking-[0.08em]" style="opacity:${isToday ? '.9' : '.6'}">${monthLbl}</span>
+        <span class="font-display text-[18px] leading-none">${d.getDate()}</span>
+      </div>`;
+  } else {
+    badge = `
+      <div class="shrink-0 rounded-xl flex items-center justify-center"
+           style="width:46px;height:52px;background:var(--surface-2);border:1px dashed var(--border-strong);color:var(--muted);opacity:.55">
+        <i data-lucide="calendar-plus" class="i-4"></i>
+      </div>`;
+  }
+
+  return `
+    <div class="card p-3 flex items-center gap-3 transition active:scale-[.99] cursor-pointer"
+         data-action="view-person" data-id="${esc(p.id)}" role="button" tabindex="0"
+         ${cardStyle ? `style="${cardStyle}"` : ''}>
+      ${avatarHTML(p, 46)}
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <p class="font-semibold text-[14.5px] truncate">${esc(p.name)}</p>
+          ${isFav ? `<i data-lucide="star" class="i-3 shrink-0 star-filled" style="color:var(--accent)"></i>` : ''}
+          ${age !== null ? `<span class="shrink-0 text-[9.5px] font-bold px-1.5 py-0.5 rounded" style="background:var(--surface-2);color:var(--muted);border:1px solid var(--border)">${age}y</span>` : ''}
+        </div>
+        <p class="text-[12px] truncate mt-0.5" style="color:var(--muted)">${esc(rel)}${famPart}</p>
+        ${nx
+          ? `<p class="text-[11px] mt-1 truncate">
+               <span style="color:var(--accent);font-weight:600">${esc(nx.occ.title)}</span>
+               <span style="color:var(--muted)"> · ${countdownShort(nx.days)}</span>
+             </p>`
+          : `<p class="text-[11px] mt-1" style="color:var(--muted);opacity:.5">No occasions yet</p>`}
+      </div>
+      ${badge}
+    </div>`;
+}
+
+/* ---------- Person Profile ---------- */
+function personView(id) {
+  const p = getPerson(id);
+  if (!p) {
+    return emptyState('user-x', 'Person not found', 'This profile may have been deleted.', 'Back to People', 'nav');
+  }
+
+  const age = personAge(p);
+  const birthday = parseDate(p.birthDate);
+
+  const occasions = state.occasions
+    .filter(o => o.personId === p.id)
+    .map(o => {
+      const next = nextOccurrence(o);
+      return next ? { occ: o, next, days: dayDiff(next, todayStart()) } : null;
+    })
+    .filter(Boolean)
+    .sort((a, b) => a.days - b.days);
+
+  const wishlist = state.gifts.filter(g => g.personId === p.id && g.status !== 'Given');
+  const history = state.gifts.filter(g => g.personId === p.id && g.status === 'Given');
+
+  const infoRows = [];
+  if (birthday) infoRows.push({ icon: 'cake', label: 'Birthday', value: fmtDate(birthday, { month: 'long', day: 'numeric' }) + (p.birthYear ? `, ${p.birthYear}` : '') });
+  if (age !== null) infoRows.push({ icon: 'calendar-days', label: 'Age', value: `${age} years` });
+  if (p.gender) infoRows.push({ icon: 'user', label: 'Gender', value: p.gender });
+  if (p.favouriteColour) infoRows.push({ icon: 'palette', label: 'Favourite colour', value: p.favouriteColour });
+  if (p.favouriteBrands) infoRows.push({ icon: 'tag', label: 'Favourite brands', value: p.favouriteBrands });
+
+  return `
+    <div class="fade-in space-y-4">
+
+      <div class="card p-5 text-center">
+        <div class="flex justify-center">${avatarHTML(p, 82)}</div>
+        <h2 class="font-display text-[22px] mt-3 leading-tight">${esc(p.name)}</h2>
+        <p class="text-[12.5px] mt-0.5" style="color:var(--muted)">${esc(p.relationship || '—')}${p.familyType ? ' · ' + esc(p.familyType) : ''}</p>
+        <div class="flex justify-center gap-2 mt-4">
+          <button class="btn btn-ghost btn-sm" data-action="edit-person" data-id="${esc(p.id)}">
+            <i data-lucide="pencil" class="i-3"></i>Edit
+          </button>
+          <button class="btn btn-ghost btn-sm" data-action="toggle-fav" data-id="${esc(p.id)}">
+            <i data-lucide="star" class="i-3 ${p.isFavourite ? 'star-filled' : ''}" style="${p.isFavourite ? 'color:var(--accent)' : ''}"></i>
+            ${p.isFavourite ? 'Favourite' : 'Favourite'}
+          </button>
+          <button class="btn btn-ghost btn-sm" data-action="delete-person" data-id="${esc(p.id)}">
+            <i data-lucide="trash-2" class="i-3" style="color:var(--danger)"></i>
+          </button>
+        </div>
+      </div>
+
+      ${infoRows.length || p.interests || p.hobbies || p.notes ? `
+        <div class="card p-4">
+          <h3 class="font-display text-[15px] mb-3">Personal information</h3>
+          <div class="space-y-2.5">
+            ${infoRows.map(r => `
+              <div class="flex items-start gap-2.5">
+                <i data-lucide="${r.icon}" class="i-4 mt-0.5" style="color:var(--muted)"></i>
+                <div class="min-w-0 flex-1">
+                  <p class="text-[10.5px] uppercase tracking-[0.08em] font-semibold" style="color:var(--muted)">${esc(r.label)}</p>
+                  <p class="text-[13.5px]">${esc(r.value)}</p>
+                </div>
+              </div>`).join('')}
+            ${p.interests ? `<div class="pt-1"><p class="text-[10.5px] uppercase tracking-[0.08em] font-semibold mb-1" style="color:var(--muted)">Interests</p><p class="text-[13.5px] leading-relaxed">${esc(p.interests)}</p></div>` : ''}
+            ${p.hobbies ? `<div class="pt-1"><p class="text-[10.5px] uppercase tracking-[0.08em] font-semibold mb-1" style="color:var(--muted)">Hobbies</p><p class="text-[13.5px] leading-relaxed">${esc(p.hobbies)}</p></div>` : ''}
+            ${p.notes ? `<div class="pt-1"><p class="text-[10.5px] uppercase tracking-[0.08em] font-semibold mb-1" style="color:var(--muted)">Notes</p><p class="text-[13.5px] leading-relaxed whitespace-pre-wrap">${esc(p.notes)}</p></div>` : ''}
+          </div>
+        </div>` : ''}
+
+      <div>
+        <div class="flex items-center justify-between mb-2.5 px-0.5">
+          <h3 class="font-display text-[16px]">Upcoming occasions</h3>
+          <button class="text-[11.5px] font-semibold" style="color:var(--accent)" data-action="add-occasion" data-person="${esc(p.id)}">+ Add</button>
+        </div>
+        ${occasions.length ? `<div class="space-y-2.5">${occasions.map(o => `
+          <div class="card p-3 flex items-center gap-3" data-action="edit-occasion" data-id="${esc(o.occ.id)}" role="button" tabindex="0">
+            <div class="shrink-0 rounded-xl flex items-center justify-center" style="width:40px;height:40px;background:var(--accent-soft);color:var(--accent)">
+              <i data-lucide="${typeIcon(o.occ.type)}" class="i-5"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+              <p class="text-[13.5px] font-semibold truncate">${esc(o.occ.title)}</p>
+              <p class="text-[11.5px]" style="color:var(--muted)">${fmtDate(o.next, { month: 'long', day: 'numeric', year: 'numeric' })}</p>
+            </div>
+            <span class="pill" style="background:var(--surface-2);color:var(--muted)">${countdownShort(o.days)}</span>
+          </div>`).join('')}</div>`
+          : `<div class="card-2 p-4 text-center text-[12.5px]" style="color:var(--muted)">No occasions yet.</div>`}
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between mb-2.5 px-0.5">
+          <h3 class="font-display text-[16px]">Gift wishlist</h3>
+          <button class="text-[11.5px] font-semibold" style="color:var(--accent)" data-action="add-gift" data-person="${esc(p.id)}">+ Add</button>
+        </div>
+        ${wishlist.length ? `<div class="space-y-2.5">${wishlist.map(g => giftCardHTML(g)).join('')}</div>`
+          : `<div class="card-2 p-4 text-center text-[12.5px]" style="color:var(--muted)">No gift ideas saved yet.</div>`}
+      </div>
+
+      ${history.length ? `
+        <div>
+          <h3 class="font-display text-[16px] mb-2.5 px-0.5">Gift history</h3>
+          <div class="space-y-2.5">${history.map(g => giftCardHTML(g, true)).join('')}</div>
+        </div>` : ''}
+    </div>`;
+}
+
+function giftCardHTML(g, compact = false) {
+  const p = getPerson(g.personId);
+  const occ = getOccasion(g.occasionId);
+  const priority = g.priority || 'Medium';
+  const prioColor = priority === 'High' ? 'var(--danger)'
+    : priority === 'Low' ? 'var(--border-strong)' : '#D9A441';
+  const isPurchase = ['Purchased', 'Given'].includes(g.status);
+  const price = isPurchase && g.actualPrice
+    ? '₹' + Number(g.actualPrice).toLocaleString()
+    : (g.estimatedPrice ? '~₹' + Number(g.estimatedPrice).toLocaleString() : '');
+
+  return `
+    <div class="card p-3 flex items-center gap-3 transition active:scale-[.99] cursor-pointer"
+         data-action="edit-gift" data-id="${esc(g.id)}" role="button" tabindex="0"
+         style="position:relative;overflow:hidden">
+      <span class="absolute left-0 top-0 bottom-0" style="width:3px;background:${prioColor};opacity:.9" title="${esc(priority)} priority"></span>
+      ${giftThumbHTML(g, 46)}
+      <div class="min-w-0 flex-1">
+        <p class="text-[13.5px] font-semibold truncate">${esc(g.name)}</p>
+        <div class="flex items-center gap-1 mt-0.5 min-w-0">
+          <span class="text-[11px] truncate" style="color:var(--muted)">${esc(p ? p.name : 'General')}</span>
+          ${occ ? `<span class="shrink-0 text-[11px]" style="color:var(--muted);opacity:.55">·</span>
+                   <span class="text-[11px] truncate" style="color:var(--muted);opacity:.85">${esc(occ.title)}</span>` : ''}
+        </div>
+        ${!compact && g.category ? `<p class="text-[10.5px] mt-0.5 truncate" style="color:var(--muted);opacity:.65">${esc(g.category)}</p>` : ''}
+        ${compact && g.purchaseDate ? `<p class="text-[10.5px] mt-0.5" style="color:var(--muted)">${fmtDate(parseDate(g.purchaseDate), { month:'short', day:'numeric', year:'numeric' })}</p>` : ''}
+      </div>
+      <div class="shrink-0 flex flex-col items-end gap-1">
+        ${statusPill(g.status)}
+        ${price
+          ? `<span class="text-[11px] font-semibold" style="color:var(--text)">${price}</span>`
+          : `<span class="text-[10px]" style="color:var(--muted);opacity:.45">No price</span>`}
+      </div>
+    </div>`;
+}
+
+/* ---------- Gifts ---------- */
+function giftsView() {
+  if (!state.gifts.length) {
+    return `
+      <div class="fade-in">
+        <div class="empty">
+          <div class="empty-icon"><i data-lucide="gift" class="i-6"></i></div>
+          <p class="font-display text-[17px] mt-3">The gift shelf is empty</p>
+          <p class="text-[12.5px] mt-1.5 max-w-[280px] mx-auto leading-relaxed" style="color:var(--muted)">
+            Save your first gift idea and track it from spark of inspiration to wrapped and given.
+          </p>
+          <button class="btn btn-primary mt-4" data-action="add-gift">
+            <i data-lucide="plus" class="i-4"></i>Add your first gift
+          </button>
+        </div>
+      </div>`;
+  }
+
+  const t = giftTotals();
+  const total = state.gifts.length;
+  const inProgress = state.gifts.filter(g => ['Idea', 'Planning'].includes(g.status)).length;
+  const completed = state.gifts.filter(g => ['Purchased', 'Given'].includes(g.status)).length;
+
+  const budgetPct = t.budget > 0 ? Math.min(100, Math.round((t.actual / t.budget) * 100)) : 0;
+  const overBudget = t.budget > 0 && t.actual > t.budget;
+  const budgetColor = overBudget ? 'var(--danger)' : budgetPct > 80 ? '#D9A441' : 'var(--accent)';
+
+  const counts = { all: total };
+  GIFT_STATUSES.forEach(s => { counts[s] = state.gifts.filter(g => g.status === s).length; });
+
+  const giftPersons = [...new Set(state.gifts.map(g => g.personId).filter(Boolean))];
+  const personOpts = giftPersons.map(pid => {
+    const p = getPerson(pid);
+    return p ? { id: pid, name: p.name } : null;
+  }).filter(Boolean).sort((a, b) => a.name.localeCompare(b.name));
+
+  const sortOrder = ['default', 'recent', 'priority', 'price-high'];
+  const sortLabels = { default: 'Status', recent: 'Recent', priority: 'Priority', 'price-high': 'Price' };
+  const sortIcons  = { default: 'layers', recent: 'clock', priority: 'flag', 'price-high': 'trending-up' };
+  const curSort = sortOrder.includes(state.ui.giftSort) ? state.ui.giftSort : 'default';
+
+  return `
+    <div class="fade-in space-y-4">
+
+      <!-- Budget hero -->
+      <section class="card p-4" style="background:linear-gradient(135deg, var(--surface) 0%, var(--surface-2) 100%);border-color:var(--border-strong)">
+        <div class="flex items-start justify-between gap-3 mb-3">
+          <div class="min-w-0">
+            <span class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.14em]" style="color:var(--accent)">
+              <i data-lucide="wallet" class="i-3"></i>Budget overview
+            </span>
+            <p class="font-display text-[24px] leading-tight mt-1.5">₹${t.actual.toLocaleString()}</p>
+            <p class="text-[11px] mt-0.5" style="color:var(--muted)">
+              spent${t.budget > 0 ? ` of ₹${t.budget.toLocaleString()} budget` : ' · no budget set'}
+            </p>
+          </div>
+          <div class="text-right shrink-0">
+            <p class="font-display text-[18px] leading-none" style="color:${overBudget ? 'var(--danger)' : 'var(--success)'}">
+              ${overBudget ? '−₹' : '₹'}${Math.abs(t.remaining).toLocaleString()}
+            </p>
+            <p class="text-[10px] mt-1 uppercase tracking-[0.08em] font-semibold" style="color:var(--muted)">
+              ${overBudget ? 'over budget' : 'remaining'}
+            </p>
+          </div>
+        </div>
+        <div class="h-2 rounded-full overflow-hidden" style="background:var(--surface-3)">
+          <div class="h-full rounded-full transition-all duration-500"
+               style="width:${budgetPct}%;background:${budgetColor}"></div>
+        </div>
+        <div class="flex justify-between mt-2 text-[10px]" style="color:var(--muted)">
+          <span>${budgetPct}% used</span>
+          <span>Est. ₹${t.estimated.toLocaleString()}</span>
+        </div>
+      </section>
+
+      <!-- Stats -->
+      <div class="grid grid-cols-3 gap-2.5">
+        <div class="card stat-card p-3">
+          <div class="flex items-center justify-between mb-2">
+            <span class="stat-icon"><i data-lucide="gift" class="i-4"></i></span>
+          </div>
+          <p class="font-display text-[22px] leading-none">${total}</p>
+          <p class="text-[9.5px] font-semibold uppercase tracking-[0.1em] mt-1.5" style="color:var(--muted)">Total</p>
+        </div>
+        <div class="card stat-card p-3">
+          <div class="flex items-center justify-between mb-2">
+            <span class="stat-icon"><i data-lucide="list-checks" class="i-4"></i></span>
+          </div>
+          <p class="font-display text-[22px] leading-none">${inProgress}</p>
+          <p class="text-[9.5px] font-semibold uppercase tracking-[0.1em] mt-1.5" style="color:var(--muted)">In progress</p>
+        </div>
+        <div class="card stat-card p-3">
+          <div class="flex items-center justify-between mb-2">
+            <span class="stat-icon"><i data-lucide="check-circle" class="i-4"></i></span>
+          </div>
+          <p class="font-display text-[22px] leading-none">${completed}</p>
+          <p class="text-[9.5px] font-semibold uppercase tracking-[0.1em] mt-1.5" style="color:var(--muted)">Completed</p>
+        </div>
+      </div>
+
+      <!-- Search -->
+      <div class="relative">
+        <i data-lucide="search" class="i-4 absolute left-3.5 top-1/2 -translate-y-1/2" style="color:var(--muted)"></i>
+        <input class="inp pl-10" id="giftSearchInput" data-input="gift-search"
+          placeholder="Search gifts, categories, notes…" value="${esc(state.ui.giftSearch)}" autocomplete="off" />
+      </div>
+
+      <!-- Status chips -->
+      <div class="flex items-center gap-2 overflow-x-auto pb-1" style="scrollbar-width:none">
+        <button class="chip ${state.ui.giftStatus === 'all' ? 'active' : ''}" data-action="gift-status" data-status="all">
+          All <span style="opacity:.55;font-weight:500">${counts.all}</span>
+        </button>
+        ${GIFT_STATUSES.map(s => `
+          <button class="chip ${state.ui.giftStatus === s ? 'active' : ''}" data-action="gift-status" data-status="${s}">
+            ${s} <span style="opacity:.55;font-weight:500">${counts[s]}</span>
+          </button>`).join('')}
+      </div>
+
+      <!-- Person + sort row -->
+      <div class="flex items-center gap-2">
+        <select class="inp" data-action="gift-person" style="flex:1;font-size:12px;padding:.55rem .75rem">
+          <option value="all" ${(!state.ui.giftPerson || state.ui.giftPerson === 'all') ? 'selected' : ''}>All people</option>
+          ${personOpts.map(p => `
+            <option value="${esc(p.id)}" ${state.ui.giftPerson === p.id ? 'selected' : ''}>${esc(p.name)}</option>
+          `).join('')}
+        </select>
+        <button class="chip shrink-0" data-action="cycle-gift-sort">
+          <i data-lucide="${sortIcons[curSort]}" class="i-3"></i>${sortLabels[curSort]}
+        </button>
+      </div>
+
+      <div id="giftList">${giftListHTML()}</div>
+    </div>`;
+}
+
+function filterAndSortGifts() {
+  let list = [...state.gifts];
+  const q = state.ui.giftSearch.trim().toLowerCase();
+
+  if (q) {
+    list = list.filter(g =>
+      String(g.name || '').toLowerCase().includes(q) ||
+      String(g.category || '').toLowerCase().includes(q) ||
+      String(g.notes || '').toLowerCase().includes(q)
+    );
+  }
+  if (state.ui.giftStatus !== 'all') list = list.filter(g => g.status === state.ui.giftStatus);
+  if (state.ui.giftPerson && state.ui.giftPerson !== 'all') {
+    list = list.filter(g => g.personId === state.ui.giftPerson);
+  }
+
+  const prioRank = { High: 3, Medium: 2, Low: 1 };
+  const priceOf = (g) => Number(g.actualPrice) || Number(g.estimatedPrice) || 0;
+  const sort = ['default', 'recent', 'priority', 'price-high'].includes(state.ui.giftSort)
+    ? state.ui.giftSort : 'default';
+
+  if (sort === 'recent') {
+    list.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+  } else if (sort === 'price-high') {
+    list.sort((a, b) => priceOf(b) - priceOf(a));
+  } else if (sort === 'priority') {
+    list.sort((a, b) => (prioRank[b.priority] || 2) - (prioRank[a.priority] || 2));
+  } else {
+    const statusOrder = { Purchased: 0, Planning: 1, Idea: 2, Given: 3 };
+    list.sort((a, b) => {
+      const sa = statusOrder[a.status] ?? 9, sb = statusOrder[b.status] ?? 9;
+      if (sa !== sb) return sa - sb;
+      const pa = prioRank[a.priority] || 2, pb = prioRank[b.priority] || 2;
+      if (pa !== pb) return pb - pa;
+      return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+    });
+  }
+  return list;
+}
+
+function giftListHTML() {
+  const list = filterAndSortGifts();
+
+  if (!list.length) {
+    const filtersActive = state.ui.giftSearch.trim()
+      || (state.ui.giftStatus && state.ui.giftStatus !== 'all')
+      || (state.ui.giftPerson && state.ui.giftPerson !== 'all');
+    return filtersActive
+      ? emptyState('search', 'No gifts match', 'Try a different search or clear your filters.')
+      : emptyState('gift', 'No gifts yet', 'Save gift ideas for the people you care about.', 'Add Gift', 'add-gift');
+  }
+
+  // Group by status only when viewing "All" with default sort
+  const curSort = state.ui.giftSort || 'default';
+  if (state.ui.giftStatus === 'all' && curSort === 'default') {
+    const groups = { Purchased: [], Planning: [], Idea: [], Given: [] };
+    list.forEach(g => { (groups[g.status] || (groups[g.status] = [])).push(g); });
+
+    const labels = {
+      Purchased: { label: 'Ready to give', icon: 'shopping-bag' },
+      Planning:  { label: 'Planning',      icon: 'list-checks' },
+      Idea:      { label: 'Ideas',         icon: 'lightbulb' },
+      Given:     { label: 'Given',         icon: 'check-circle' }
+    };
+    const order = ['Purchased', 'Planning', 'Idea', 'Given'];
+
+    return `<div class="space-y-4">
+      ${order.map(s => {
+        const items = groups[s] || [];
+        if (!items.length) return '';
+        const meta = STATUS_META[s];
+        return `
+          <div>
+            <div class="flex items-center gap-2 mb-2 px-0.5">
+              <i data-lucide="${labels[s].icon}" class="i-3" style="color:${meta.color}"></i>
+              <span class="text-[11px] font-bold uppercase tracking-[0.1em]" style="color:${meta.color}">${labels[s].label}</span>
+              <span class="text-[10px] font-medium" style="color:var(--muted);opacity:.6">${items.length}</span>
+              <div class="flex-1 h-px" style="background:var(--border)"></div>
+            </div>
+            <div class="space-y-2">${items.map(g => giftCardHTML(g, s === 'Given')).join('')}</div>
+          </div>`;
+      }).join('')}
+    </div>`;
+  }
+
+  return `<div class="space-y-2">${list.map(g => giftCardHTML(g, g.status === 'Given')).join('')}</div>`;
+}
+
+/* ---------- Calendar ---------- */
+function calendarView() {
+  const year = state.ui.calYear;
+  const month = state.ui.calMonth;
+  const today = todayStart();
+  const isCurrentMonth = today.getFullYear() === year && today.getMonth() === month;
+  const todayDate = today.getDate();
+  const todayCol = isCurrentMonth ? today.getDay() : -1;
+
+  const filterMap = {
+    'All':           () => true,
+    'Birthdays':     (o) => o.type === 'Birthday',
+    'Anniversaries': (o) => o.type === 'Anniversary',
+    'Festivals':     (o) => o.type === 'Festival',
+    'Custom':        (o) => !['Birthday', 'Anniversary', 'Festival'].includes(o.type)
+  };
+
+  const typeColors = {
+    Birthday:   'var(--info)',
+    Anniversary:'var(--danger)',
+    Wedding:    'var(--accent)',
+    Festival:   '#D9A441',
+    Graduation: 'var(--success)',
+    Achievement:'var(--accent)',
+    Custom:     'var(--muted)'
+  };
+
+  const typeIcons = {
+    All: 'layers', Birthdays: 'cake', Anniversaries: 'heart',
+    Festivals: 'sparkles', Custom: 'star'
+  };
+
+  const legendLabels = {
+    Birthday: 'Birthday', Anniversary: 'Anniversary', Wedding: 'Wedding',
+    Festival: 'Festival', Graduation: 'Graduation', Achievement: 'Achievement',
+    Custom: 'Other'
+  };
+
+  const activeFilter = filterMap[state.ui.calFilter] ? state.ui.calFilter : 'All';
+  const filtered = state.occasions.filter(filterMap[activeFilter]);
+
+  // Filter counts (per visible month)
+  const filterCounts = {};
+  Object.keys(filterMap).forEach(f => {
+    filterCounts[f] = state.occasions.filter(filterMap[f])
+      .filter(o => occasionDayInMonth(o, year, month) !== null).length;
+  });
+
+  // Group events by day
+  const byDay = {};
+  filtered.forEach(occ => {
+    const day = occasionDayInMonth(occ, year, month);
+    if (day) (byDay[day] = byDay[day] || []).push(occ);
+  });
+  const monthEventCount = Object.values(byDay).reduce((a, arr) => a + arr.length, 0);
+  const todaysCount = isCurrentMonth ? (byDay[todayDate] || []).length : 0;
+
+  // Types present this month (for legend)
+  const presentTypes = new Set();
+  Object.values(byDay).forEach(arr => arr.forEach(e => presentTypes.add(e.type)));
+
+  // Build day cells
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const prevMonthDays = new Date(year, month, 0).getDate();
+
+  const cells = [];
+  for (let i = firstDay - 1; i >= 0; i--) {
+    cells.push(`<div class="cal-cell other-month">${prevMonthDays - i}</div>`);
+  }
+  for (let d = 1; d <= daysInMonth; d++) {
+    const date = new Date(year, month, d);
+    const iso = toISODate(date);
+    const isToday = isCurrentMonth && todayDate === d;
+    const isSelected = state.ui.calSelected === iso;
+    const isWeekend = date.getDay() === 0 || date.getDay() === 6;
+    const events = byDay[d] || [];
+
+    const segs = events.slice(0, 3).map(e =>
+      `<span class="cal-underline-seg" style="background:${typeColors[e.type] || 'var(--accent)'}"></span>`
+    ).join('');
+    const overflow = events.length > 3
+      ? `<span class="cal-more">+${events.length - 3}</span>` : '';
+
+    cells.push(`
+      <div class="cal-cell ${isToday ? 'today' : ''} ${isSelected ? 'selected' : ''} ${isWeekend ? 'is-weekend' : ''}"
+           data-action="cal-select" data-date="${iso}" role="button" tabindex="0"
+           aria-label="${date.toLocaleDateString(undefined, { weekday:'long', month:'long', day:'numeric' })}${events.length ? ', ' + events.length + ' occasion' + (events.length > 1 ? 's' : '') : ''}">
+        <span class="cal-num">${d}</span>
+        <div class="cal-underline">${segs}${overflow}</div>
+      </div>`);
+  }
+  const remainder = (7 - (cells.length % 7)) % 7;
+  for (let i = 1; i <= remainder; i++) {
+    cells.push(`<div class="cal-cell other-month">${i}</div>`);
+  }
+
+  // Selected day detail
+  const selectedDate = parseDate(state.ui.calSelected);
+  const selectedEvents = selectedDate
+    ? filtered.filter(o => occasionDayInMonth(o, selectedDate.getFullYear(), selectedDate.getMonth()) === selectedDate.getDate())
+    : [];
+  const selectedLabel = selectedDate
+    ? selectedDate.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })
+    : 'Select a date';
+
+  const monthLabel = new Date(year, month, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+
+  // Coming up this month
+  const upcoming = [];
+  if (isCurrentMonth) {
+    for (let d = todayDate; d <= daysInMonth; d++) {
+      const evs = byDay[d] || [];
+      if (evs.length) upcoming.push({ day: d, events: evs });
+    }
+  }
+
+  // Legend markup
+  const legendHTML = presentTypes.size ? `
+    <div class="cal-legend pt-3 mt-3" style="border-top:1px solid var(--border)">
+      ${[...presentTypes].map(t => `
+        <span class="cal-legend-item">
+          <span class="cal-legend-bar" style="background:${typeColors[t] || 'var(--accent)'}"></span>
+          ${esc(legendLabels[t] || t)}
+        </span>
+      `).join('')}
+    </div>` : '';
+
+  return `
+    <div class="fade-in space-y-4">
+
+      <!-- Calendar card -->
+      <div class="cal-card p-4">
+        <div class="relative z-[1]">
+          <!-- Header -->
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <button class="cal-nav" data-action="cal-prev" aria-label="Previous month">
+              <i data-lucide="chevron-left" class="i-4"></i>
+            </button>
+            <div class="text-center min-w-0 flex-1">
+              <p class="cal-month-title">${esc(monthLabel)}</p>
+              <p class="cal-month-meta">
+                <strong>${monthEventCount}</strong> ${monthEventCount === 1 ? 'occasion' : 'occasions'}
+                ${todaysCount ? `· <strong>${todaysCount}</strong> today` : ''}
+                ${!isCurrentMonth ? `· <button class="font-semibold" style="color:var(--accent);text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px" data-action="cal-today">Jump to today</button>` : ''}
+              </p>
+            </div>
+            <button class="cal-nav" data-action="cal-next" aria-label="Next month">
+              <i data-lucide="chevron-right" class="i-4"></i>
+            </button>
+          </div>
+
+          <!-- Weekday header -->
+          <div class="grid grid-cols-7 gap-1 mb-1">
+            ${['S','M','T','W','T','F','S'].map((d, i) => `
+              <div class="cal-weekday ${(i === 0 || i === 6) ? 'is-weekend' : ''} ${i === todayCol ? 'is-today-col' : ''}">${d}</div>
+            `).join('')}
+          </div>
+
+          <!-- Grid -->
+          <div class="grid grid-cols-7 gap-1">${cells.join('')}</div>
+
+          ${legendHTML}
+        </div>
+      </div>
+
+      <!-- Filter chips -->
+      <div class="flex items-center gap-2 overflow-x-auto pb-1" style="scrollbar-width:none">
+        ${Object.keys(filterMap).map(f => `
+          <button class="chip ${activeFilter === f ? 'active' : ''}"
+                  data-action="cal-filter" data-filter="${f}">
+            <i data-lucide="${typeIcons[f]}" class="i-3"></i>
+            ${f}
+            ${filterCounts[f] ? `<span style="opacity:.55;font-weight:500">${filterCounts[f]}</span>` : ''}
+          </button>
+        `).join('')}
+      </div>
+
+      <!-- Selected day detail -->
+      <div>
+        <div class="flex items-center justify-between mb-2.5 px-0.5">
+          <h3 class="font-display text-[16px]"><span class="section-rule"></span>${esc(selectedLabel)}</h3>
+          <button class="text-[11.5px] font-semibold" style="color:var(--accent)" data-action="add-occasion">+ Add</button>
+        </div>
+
+        ${selectedEvents.length ? `
+          <div class="space-y-2">
+            ${selectedEvents.map(occ => {
+              const p = getPerson(occ.personId);
+              const color = typeColors[occ.type] || 'var(--accent)';
+              return `
+                <div class="card cal-occ-card p-3 flex items-center gap-3" style="--occ-color:${color}">
+                  ${p ? avatarHTML(p, 42) : `
+                    <div class="shrink-0 rounded-full flex items-center justify-center"
+                         style="width:42px;height:42px;background:var(--accent-soft);color:${color};border:1px solid var(--border)">
+                      <i data-lucide="${typeIcon(occ.type)}" class="i-5"></i>
+                    </div>`}
+                  <div class="min-w-0 flex-1" ${p ? `data-action="view-person" data-id="${esc(p.id)}" role="button" tabindex="0"` : ''}>
+                    <p class="text-[13.5px] font-semibold truncate">${esc(p ? p.name : occ.title)}</p>
+                    <p class="text-[11px] truncate" style="color:var(--muted)">
+                      ${esc(occ.title)}${occ.repeatYearly ? ' · Yearly' : ''}
+                    </p>
+                  </div>
+                  <button class="icon-btn" style="width:32px;height:32px;border-radius:10px"
+                          data-action="edit-occasion" data-id="${esc(occ.id)}" aria-label="Edit occasion">
+                    <i data-lucide="pencil" class="i-3"></i>
+                  </button>
+                </div>`;
+            }).join('')}
+          </div>
+        ` : `
+          <div class="card-2 p-6 text-center">
+            <div class="empty-icon mx-auto mb-2" style="width:44px;height:44px;border-radius:14px">
+              <i data-lucide="calendar-x" class="i-5"></i>
+            </div>
+            <p class="text-[12.5px] mb-2" style="color:var(--muted)">No occasions on this day</p>
+            <button class="text-[12px] font-semibold" style="color:var(--accent)" data-action="add-occasion">
+              + Add one
+            </button>
+          </div>
+        `}
+      </div>
+
+      <!-- Coming up this month -->
+      ${upcoming.length ? `
+        <div>
+          <div class="flex items-center justify-between mb-2.5 px-0.5">
+            <h3 class="font-display text-[16px]"><span class="section-rule"></span>Coming up</h3>
+            <span class="text-[10.5px] font-semibold" style="color:var(--muted)">
+              ${upcoming.length} ${upcoming.length === 1 ? 'day' : 'days'} left this month
+            </span>
+          </div>
+          <div class="space-y-2">
+            ${upcoming.slice(0, 4).map(({ day, events }) => {
+              const first = events[0];
+              const p = getPerson(first.personId);
+              const iso = toISODate(new Date(year, month, day));
+              const color = typeColors[first.type] || 'var(--accent)';
+              const isDayToday = isCurrentMonth && todayDate === day;
+              const dayDiffVal = day - todayDate;
+              const countdown = dayDiffVal === 0 ? 'Today' : dayDiffVal === 1 ? 'Tomorrow' : `In ${dayDiffVal} days`;
+              const extra = events.length > 1 ? `+${events.length - 1} more` : '';
+              return `
+                <div class="card p-3 flex items-center gap-3 transition active:scale-[.99] cursor-pointer"
+                     data-action="cal-select" data-date="${iso}" role="button" tabindex="0">
+                  <div class="shrink-0 rounded-xl flex flex-col items-center justify-center"
+                       style="width:44px;height:46px;
+                              background:${isDayToday ? 'var(--accent)' : 'var(--surface-2)'};
+                              color:${isDayToday ? 'var(--accent-ink)' : 'var(--text)'};
+                              border:1px solid ${isDayToday ? 'transparent' : 'var(--border)'}">
+                    <span class="text-[9px] font-bold uppercase tracking-[0.08em]"
+                          style="opacity:${isDayToday ? '.9' : '.6'}">
+                      ${new Date(year, month, day).toLocaleDateString(undefined, { month: 'short' })}
+                    </span>
+                    <span class="font-display text-[16px] leading-none">${day}</span>
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <p class="text-[13px] font-semibold truncate">${esc(p ? p.name : first.title)}</p>
+                    <p class="text-[11px] truncate flex items-center gap-1.5" style="color:var(--muted)">
+                      <span class="inline-block shrink-0" style="width:8px;height:2.5px;border-radius:99px;background:${color};vertical-align:middle"></span>
+                      <span class="truncate">${esc(first.title)}${extra ? ' · ' + extra : ''}</span>
+                    </p>
+                  </div>
+                  <div class="shrink-0 text-right">
+                    <span class="pill"
+                          style="background:${isDayToday ? 'var(--accent-soft)' : 'var(--surface-2)'};color:${isDayToday ? 'var(--accent)' : 'var(--muted)'}">
+                      ${countdown}
+                    </span>
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>
+        </div>
+      ` : ''}
+    </div>`;
+}
+
+/* ---------- Settings ---------- */
+function settingsView() {
+  const notifSupported = 'Notification' in window;
+  const perm = notifSupported ? Notification.permission : 'unsupported';
+  const browserEnabled = !!state.settings.notificationPreferences?.browser && perm === 'granted';
+
+  const budget = Number(state.settings.budget) || 0;
+  const totals = giftTotals();
+  const budgetPct = budget > 0 ? Math.min(100, Math.round((totals.actual / budget) * 100)) : 0;
+  const overBudget = budget > 0 && totals.actual > budget;
+  const editing = !!state.ui.editingBudget;
+
+  return `
+    <div class="fade-in space-y-4">
+
+      <!-- App profile -->
+      <section class="hero-card p-5">
+        <div class="relative z-[1]">
+          <div class="flex items-center gap-3 mb-3.5">
+            <div class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0"
+                 style="background:var(--accent-soft);color:var(--accent);border:1px solid var(--border)">
+              <i data-lucide="gift" class="i-6"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+              <p class="font-display text-[18px] leading-tight">GiftKeeper</p>
+              <p class="text-[11px]" style="color:var(--muted)">v1.0.0 · Local-first · No account</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div class="card-2 p-2.5 text-center">
+              <p class="font-display text-[16px] leading-none">${state.people.length}</p>
+              <p class="text-[9px] font-semibold uppercase tracking-[0.08em] mt-1" style="color:var(--muted)">People</p>
+            </div>
+            <div class="card-2 p-2.5 text-center">
+              <p class="font-display text-[16px] leading-none">${state.occasions.length}</p>
+              <p class="text-[9px] font-semibold uppercase tracking-[0.08em] mt-1" style="color:var(--muted)">Occasions</p>
+            </div>
+            <div class="card-2 p-2.5 text-center">
+              <p class="font-display text-[16px] leading-none">${state.gifts.length}</p>
+              <p class="text-[9px] font-semibold uppercase tracking-[0.08em] mt-1" style="color:var(--muted)">Gifts</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Appearance -->
+      <section class="card p-4">
+        <div class="flex items-center gap-2.5 mb-3">
+          <span class="stat-icon"><i data-lucide="palette" class="i-4"></i></span>
+          <div class="min-w-0">
+            <h3 class="font-display text-[15px] leading-tight">Appearance</h3>
+            <p class="text-[11px]" style="color:var(--muted)">Choose how GiftKeeper looks</p>
+          </div>
+        </div>
+        <div class="seg seg-slide" data-active="${state.settings.theme === 'light' ? 'light' : 'dark'}">
+          <button class="${state.settings.theme === 'dark' ? 'active' : ''}" data-action="set-theme" data-theme="dark">
+            <i data-lucide="moon" class="i-4 inline mr-1"></i>Dark
+          </button>
+          <button class="${state.settings.theme === 'light' ? 'active' : ''}" data-action="set-theme" data-theme="light">
+            <i data-lucide="sun" class="i-4 inline mr-1"></i>Light
+          </button>
+        </div>
+      </section>
+
+      <!-- Gift budget -->
+      <section class="card p-4">
+        <div class="flex items-center gap-2.5 mb-3">
+          <span class="stat-icon"><i data-lucide="wallet" class="i-4"></i></span>
+          <div class="min-w-0 flex-1">
+            <h3 class="font-display text-[15px] leading-tight">Gift budget</h3>
+            <p class="text-[11px]" style="color:var(--muted)">Set how much you plan to spend</p>
+          </div>
+          ${budget > 0 ? `
+            <span class="pill shrink-0"
+                  style="background:${overBudget ? 'rgba(229,72,77,.14)' : 'var(--accent-soft)'};color:${overBudget ? 'var(--danger)' : 'var(--accent)'}">
+              ${overBudget ? 'Over' : 'Active'}
+            </span>` : ''}
+        </div>
+
+        ${budget > 0 && !editing ? `
+          <div class="card-2 p-3 mb-3">
+            <div class="flex items-baseline justify-between mb-2 gap-2">
+              <p class="font-display text-[20px] leading-none">₹${budget.toLocaleString()}</p>
+              <span class="text-[11px] font-semibold shrink-0"
+                    style="color:${overBudget ? 'var(--danger)' : 'var(--muted)'}">
+                ₹${totals.actual.toLocaleString()} spent
+              </span>
+            </div>
+            <div class="h-1.5 rounded-full overflow-hidden" style="background:var(--surface-3)">
+              <div class="h-full rounded-full transition-all duration-500"
+                   style="width:${budgetPct}%;background:${overBudget ? 'var(--danger)' : 'var(--accent)'}"></div>
+            </div>
+            <p class="text-[10px] mt-1.5" style="color:var(--muted)">
+              ${budgetPct}% used · ${overBudget
+                ? '₹' + (totals.actual - budget).toLocaleString() + ' over'
+                : '₹' + totals.remaining.toLocaleString() + ' remaining'}
+            </p>
+          </div>` : ''}
+
+        <label class="block mb-3">
+          <span class="lbl">Total budget (₹)</span>
+          <input class="inp" id="settingsBudget" type="number" min="0" step="100"
+                 placeholder="${editing ? 'Enter amount' : (budget > 0 ? 'Click Edit to change budget' : 'Click Edit to set budget')}"
+                 value="${editing ? (budget || '') : ''}"
+                 ${editing ? '' : 'disabled style="opacity:.55;cursor:not-allowed"'}
+                 oninput="(function(){
+                   const b = this.closest('section').querySelector('[data-action=&quot;save-budget&quot;]');
+                   if(!b) return;
+                   const v = this.value.trim();
+                   const ok = v && Number(v) > 0;
+                   b.disabled = !ok;
+                   b.style.opacity = ok ? '1' : '.5';
+                   b.style.cursor = ok ? 'pointer' : 'not-allowed';
+                 }).call(this)" />
+        </label>
+
+        <div class="grid grid-cols-[1fr_1fr_auto] gap-2">
+          <button class="btn btn-primary"
+                  data-action="save-budget"
+                  disabled style="opacity:.5;cursor:not-allowed">
+            <i data-lucide="check" class="i-4"></i>Update
+          </button>
+          <button class="btn btn-ghost" data-action="edit-budget">
+            <i data-lucide="${editing ? 'x' : 'pencil'}" class="i-4"></i>${editing ? 'Cancel' : 'Edit'}
+          </button>
+          <button class="btn btn-ghost" data-action="clear-budget"
+                  title="Clear budget"
+                  ${budget > 0 ? '' : 'disabled style="opacity:.5;cursor:not-allowed"'}>
+            <i data-lucide="trash-2" class="i-4"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- Reminders -->
+      <section class="card p-4">
+        <div class="flex items-center gap-2.5 mb-3">
+          <span class="stat-icon"><i data-lucide="bell" class="i-4"></i></span>
+          <div class="min-w-0">
+            <h3 class="font-display text-[15px] leading-tight">Reminders</h3>
+            <p class="text-[11px]" style="color:var(--muted)">Never miss a special moment</p>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-3 py-1">
+          <div class="min-w-0 flex-1">
+            <p class="text-[13.5px] font-semibold">Enable reminders</p>
+            <p class="text-[11px]" style="color:var(--muted)">Show in-app reminders for upcoming occasions</p>
+          </div>
+          <button class="toggle-switch ${state.settings.remindersEnabled ? 'on' : ''}"
+                  data-action="toggle-reminders"
+                  role="switch"
+                  aria-checked="${state.settings.remindersEnabled}"
+                  aria-label="Toggle reminders"></button>
+        </div>
+
+        <div class="divider my-3"></div>
+
+        <p class="text-[10.5px] font-bold uppercase tracking-[0.1em] mb-1" style="color:var(--muted)">Default reminder timings</p>
+        <p class="text-[11px] mb-2.5" style="color:var(--muted);opacity:.75">Applied automatically to new occasions</p>
+        <div class="flex flex-wrap gap-2">
+          ${[7, 3, 1, 0].map(d => {
+            const on = (state.settings.defaultReminders || []).includes(d);
+            const label = d === 0 ? 'On the day' : d === 1 ? '1 day before' : `${d} days before`;
+            return `<button class="chip ${on ? 'active' : ''}" data-action="toggle-default-reminder" data-days="${d}">
+              ${on ? '<i data-lucide="check" class="i-3"></i>' : ''}${label}
+            </button>`;
+          }).join('')}
+        </div>
+
+        <div class="divider my-3"></div>
+
+        <div class="flex items-center justify-between gap-3 py-1">
+          <div class="min-w-0 flex-1">
+            <p class="text-[13.5px] font-semibold">Browser notifications</p>
+            <p class="text-[11px]" style="color:var(--muted)">
+              ${!notifSupported
+                ? 'Not supported on this device'
+                : perm === 'granted'
+                  ? (browserEnabled ? 'Enabled — desktop alerts will appear' : 'Permission granted · click to enable')
+                  : perm === 'denied'
+                    ? 'Blocked in browser settings'
+                    : 'Click enable to allow notifications'}
+            </p>
+          </div>
+          <button class="toggle-switch ${browserEnabled ? 'on' : ''}"
+                  data-action="toggle-browser-notifications"
+                  role="switch"
+                  aria-checked="${browserEnabled}"
+                  ${(!notifSupported || perm === 'denied') ? 'disabled' : ''}
+                  aria-label="Toggle browser notifications"></button>
+        </div>
+        <p class="text-[10.5px] mt-2 leading-relaxed" style="color:var(--muted);opacity:.7">
+          Alerts only appear while GiftKeeper is open in a tab. In-app reminders are always reliable.
+        </p>
+      </section>
+
+      <!-- Data -->
+      <section class="card p-4">
+        <div class="flex items-center gap-2.5 mb-3">
+          <span class="stat-icon"><i data-lucide="database" class="i-4"></i></span>
+          <div class="min-w-0">
+            <h3 class="font-display text-[15px] leading-tight">Data</h3>
+            <p class="text-[11px]" style="color:var(--muted)">Backup and manage your local data</p>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <button class="btn btn-ghost w-full justify-between" data-action="export-data">
+            <span class="flex items-center gap-2.5">
+              <i data-lucide="download" class="i-4" style="color:var(--accent)"></i>
+              <span class="text-left">
+                <span class="block text-[13px] font-semibold">Export all data</span>
+                <span class="block text-[10.5px]" style="color:var(--muted);font-weight:400">Download a JSON backup</span>
+              </span>
+            </span>
+            <i data-lucide="chevron-right" class="i-4" style="color:var(--muted)"></i>
+          </button>
+
+          <button class="btn btn-ghost w-full justify-between" data-action="import-data">
+            <span class="flex items-center gap-2.5">
+              <i data-lucide="upload" class="i-4" style="color:var(--accent)"></i>
+              <span class="text-left">
+                <span class="block text-[13px] font-semibold">Import backup</span>
+                <span class="block text-[10.5px]" style="color:var(--muted);font-weight:400">Restore from a JSON file</span>
+              </span>
+            </span>
+            <i data-lucide="chevron-right" class="i-4" style="color:var(--muted)"></i>
+          </button>
+
+          <button class="btn btn-ghost w-full justify-between" data-action="export-history">
+            <span class="flex items-center gap-2.5">
+              <i data-lucide="file-text" class="i-4" style="color:var(--accent)"></i>
+              <span class="text-left">
+                <span class="block text-[13px] font-semibold">Export gift history</span>
+                <span class="block text-[10.5px]" style="color:var(--muted);font-weight:400">Download as CSV</span>
+              </span>
+            </span>
+            <i data-lucide="chevron-right" class="i-4" style="color:var(--muted)"></i>
+          </button>
+        </div>
+
+        <input type="file" id="importFile" accept="application/json,.json" class="hidden" />
+      </section>
+
+      <!-- Danger zone -->
+      <section class="card p-4" style="border-color:rgba(229,72,77,.2)">
+        <div class="flex items-center gap-2.5 mb-3">
+          <span class="stat-icon" style="background:rgba(229,72,77,.12);color:var(--danger);border-color:rgba(229,72,77,.2)">
+            <i data-lucide="alert-triangle" class="i-4"></i>
+          </span>
+          <div class="min-w-0">
+            <h3 class="font-display text-[15px] leading-tight" style="color:var(--danger)">Danger zone</h3>
+            <p class="text-[11px]" style="color:var(--muted)">These actions cannot be undone</p>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <button class="btn btn-ghost w-full justify-between" data-action="reset-preferences">
+            <span class="flex items-center gap-2.5">
+              <i data-lucide="rotate-ccw" class="i-4" style="color:var(--muted)"></i>
+              <span class="text-left">
+                <span class="block text-[13px] font-semibold">Reset preferences</span>
+                <span class="block text-[10.5px]" style="color:var(--muted);font-weight:400">Restore default settings · keeps your data</span>
+              </span>
+            </span>
+            <i data-lucide="chevron-right" class="i-4" style="color:var(--muted)"></i>
+          </button>
+
+          <button class="btn w-full justify-between"
+                  data-action="clear-data"
+                  style="background:rgba(229,72,77,.08);color:var(--danger);border:1px solid rgba(229,72,77,.22)">
+            <span class="flex items-center gap-2.5">
+              <i data-lucide="trash-2" class="i-4"></i>
+              <span class="text-left">
+                <span class="block text-[13px] font-semibold">Clear all data</span>
+                <span class="block text-[10.5px]" style="opacity:.75;font-weight:400">Delete everything permanently</span>
+              </span>
+            </span>
+            <i data-lucide="chevron-right" class="i-4"></i>
+          </button>
+        </div>
+      </section>
+
+      <p class="text-center text-[10.5px] pb-4" style="color:var(--muted);opacity:.6">
+        Developed By ~ Shankar Prasad Pyke
+      </p>
+    </div>`;
+}
+
+/* --------------------------------------------------------------------------
+   12. Render
+   -------------------------------------------------------------------------- */
+function render() {
+  const header = $('#appHeader');
+  const view = $('#view');
+  const nav = $('#bottomNav');
+  if (!header || !view || !nav) return;
+
+  header.innerHTML = headerHTML();
+  nav.innerHTML = bottomNavHTML();
+
+  switch (state.view) {
+    case 'home': view.innerHTML = homeView(); break;
+    case 'people': view.innerHTML = peopleView(); break;
+    case 'person': view.innerHTML = personView(state.params.id); break;
+    case 'gifts': view.innerHTML = giftsView(); break;
+    case 'calendar': view.innerHTML = calendarView(); break;
+    case 'settings': view.innerHTML = settingsView(); break;
+    default: view.innerHTML = homeView();
+  }
+
+  refreshIcons();
+}
+
+function navigate(viewName, params = {}) {
+  if (viewName === 'settings' && state.view !== 'settings') {
+    state.ui.returnTo = state.view === 'person' ? 'people' : state.view;
+  }
+  state.view = viewName;
+  state.params = params;
+  render();
+  window.scrollTo(0, 0);
+}
+
+/* --------------------------------------------------------------------------
+   13. Forms — Person
+   -------------------------------------------------------------------------- */
+function openPersonForm(personId = null) {
+  const p = personId ? getPerson(personId) : null;
+  const rels = [...new Set([...RELATIONSHIPS, ...state.people.map(x => x.relationship).filter(Boolean)])];
+  const FAMILY_TYPES = ['Father', 'Mother', 'Sister', 'Brother', 'Spouse', 'Son', 'Daughter', 'Grandfather', 'Grandmother', 'Uncle', 'Aunt', 'Cousin', 'In-law', 'Other'];
+  let photoData = p?.photo || '';
+
+  const content = `
+    <form id="personForm" novalidate>
+      <div class="flex items-center gap-3.5 mb-4">
+        <button type="button" id="photoBtn" class="relative shrink-0 rounded-full overflow-hidden" style="width:66px;height:66px" aria-label="Add photo">
+          <span id="photoPreview">${avatarHTML(p, 66)}</span>
+          <span class="absolute inset-x-0 bottom-0 flex items-center justify-center py-1" style="background:rgba(0,0,0,.5)">
+            <i data-lucide="camera" class="i-3" style="color:#fff"></i>
+          </span>
+        </button>
+        <div class="text-[11.5px] leading-relaxed" style="color:var(--muted)">
+          Tap to add a photo<br>
+          <span style="opacity:.7">Optional · stored on this device</span>
+        </div>
+        <input type="file" id="photoInput" accept="image/*" class="hidden" />
+      </div>
+
+      ${field('Full name *', `<input class="inp" id="pName" value="${esc(p?.name || '')}" placeholder="e.g. Rahul Sharma" autocomplete="off" />`)}
+
+      ${field('Relationship *',
+        `<select class="inp" id="pRelationship">
+           <option value="">Select relationship…</option>
+           ${rels.map(r => `<option value="${esc(r)}" ${p?.relationship === r ? 'selected' : ''}>${esc(r)}</option>`).join('')}
+         </select>`)}
+
+      <div id="familyTypeWrap" class="${p?.relationship === 'Family' ? '' : 'hidden'}">
+        ${field('Type of family member *',
+          `<select class="inp" id="pFamilyType">
+             <option value="">Select…</option>
+             ${FAMILY_TYPES.map(t => `<option value="${esc(t)}" ${p?.familyType === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}
+           </select>`,
+          'e.g. Father, Mother, Sister, Brother')}
+      </div>
+
+      ${field('Date of birth',
+        `<input class="inp" id="pBirthDate" type="date" value="${esc(p?.birthDate || '')}" />`,
+        'Includes the year — used for birthdays and age')}
+
+      ${field('Gender', `<input class="inp" id="pGender" value="${esc(p?.gender || '')}" placeholder="Optional" autocomplete="off" />`)}
+      ${field('Favourite colour', `<input class="inp" id="pColour" value="${esc(p?.favouriteColour || '')}" placeholder="e.g. Sage green" autocomplete="off" />`)}
+      ${field('Interests', `<input class="inp" id="pInterests" value="${esc(p?.interests || '')}" placeholder="Photography, jazz, travel" autocomplete="off" />`)}
+      ${field('Hobbies', `<input class="inp" id="pHobbies" value="${esc(p?.hobbies || '')}" placeholder="Reading, hiking" autocomplete="off" />`)}
+      ${field('Favourite brands', `<input class="inp" id="pBrands" value="${esc(p?.favouriteBrands || '')}" placeholder="e.g. Nike, Muji" autocomplete="off" />`)}
+      ${field('Personal notes', `<textarea class="inp" id="pNotes" placeholder="Sizes, allergies, gift hints…">${esc(p?.notes || '')}</textarea>`)}
+
+      <label class="flex items-center gap-2.5 mb-4 cursor-pointer select-none">
+        <input type="checkbox" id="pFav" ${p?.isFavourite ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--accent)" />
+        <span class="text-[13px]">Mark as favourite</span>
+      </label>
+
+      <button type="submit" class="btn btn-primary w-full" id="personSubmit">
+        <i data-lucide="check" class="i-4"></i>${p ? 'Save changes' : 'Add person'}
+      </button>
+    </form>`;
+
+  openSheet({
+    title: p ? 'Edit person' : 'Add person',
+    content,
+    onMount: (wrap) => {
+      const form = wrap.querySelector('#personForm');
+      const photoInput = wrap.querySelector('#photoInput');
+      const preview = wrap.querySelector('#photoPreview');
+      const relSel = wrap.querySelector('#pRelationship');
+      const familyWrap = wrap.querySelector('#familyTypeWrap');
+      const familySel = wrap.querySelector('#pFamilyType');
+
+      // Show / hide the family-member-type section
+      const syncFamily = () => {
+        familyWrap.classList.toggle('hidden', relSel.value !== 'Family');
+      };
+      relSel.addEventListener('change', syncFamily);
+      syncFamily();
+
+      wrap.querySelector('#photoBtn').addEventListener('click', () => photoInput.click());
+
+      photoInput.addEventListener('change', async () => {
+        const file = photoInput.files?.[0];
+        if (!file) return;
+        try {
+          photoData = await compressImage(file, 480, 0.82);
+          preview.innerHTML = `<div class="rounded-full overflow-hidden" style="width:66px;height:66px">
+            <img src="${photoData}" class="w-full h-full object-cover" alt="" /></div>`;
+        } catch (err) {
+          toast('Could not read that image', 'error');
+        }
+      });
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = wrap.querySelector('#personSubmit');
+        if (btn.disabled) return;
+
+        const name = wrap.querySelector('#pName').value.trim();
+        const relationship = relSel.value;
+
+        if (!name) { toast('Please enter a full name', 'error'); wrap.querySelector('#pName').focus(); return; }
+        if (!relationship) { toast('Please select a relationship', 'error'); relSel.focus(); return; }
+
+        const familyType = relationship === 'Family' ? (familySel.value || '') : '';
+        if (relationship === 'Family' && !familyType) {
+          toast('Please select the type of family member', 'error');
+          familySel.focus();
+          return;
+        }
+
+        btn.disabled = true;
+        btn.style.opacity = '.7';
+
+        const now = new Date().toISOString();
+        const birthDate = wrap.querySelector('#pBirthDate').value || '';
+        const record = {
+          id: p?.id || uid(),
+          name,
+          relationship,
+          familyType,
+          photo: photoData || '',
+          birthDate,
+          birthYear: birthDate ? birthDate.slice(0, 4) : '',
+          gender: wrap.querySelector('#pGender').value.trim(),
+          favouriteColour: wrap.querySelector('#pColour').value.trim(),
+          interests: wrap.querySelector('#pInterests').value.trim(),
+          hobbies: wrap.querySelector('#pHobbies').value.trim(),
+          favouriteBrands: wrap.querySelector('#pBrands').value.trim(),
+          notes: wrap.querySelector('#pNotes').value.trim(),
+          isFavourite: wrap.querySelector('#pFav').checked,
+          createdAt: p?.createdAt || now,
+          updatedAt: now
+        };
+
+        try {
+          await dbPut('people', record);
+
+          // Auto-create a birthday occasion if a birth date is set and none exists
+          if (record.birthDate) {
+            const hasBirthday = state.occasions.some(o => o.personId === record.id && o.type === 'Birthday');
+            if (!hasBirthday) {
+              const nowIso = new Date().toISOString();
+              await dbPut('occasions', {
+                id: uid(),
+                title: `${record.name.split(' ')[0]}'s Birthday`,
+                personId: record.id,
+                type: 'Birthday',
+                date: record.birthDate,
+                repeatYearly: true,
+                reminders: state.settings.defaultReminders || [7, 3, 1, 0],
+                notes: '',
+                budget: '',
+                createdAt: nowIso,
+                updatedAt: nowIso
+              });
+            }
+          }
+
+          closeSheet(wrap);
+          await refresh();
+          toast(p ? 'Person updated' : 'Person added');
+        } catch (err) {
+          console.error(err);
+          btn.disabled = false;
+          btn.style.opacity = '1';
+          toast('Something went wrong while saving', 'error');
+        }
+      });
+    }
+  });
+}
+
+/* --------------------------------------------------------------------------
+   14. Forms — Occasion
+   -------------------------------------------------------------------------- */
+function openOccasionForm(occasionId = null, presetPersonId = null) {
+  const o = occasionId ? getOccasion(occasionId) : null;
+  const peopleOpts = state.people
+    .slice()
+    .sort((a, b) => String(a.name).localeCompare(String(b.name)))
+    .map(p => `<option value="${esc(p.id)}" ${(o?.personId || presetPersonId) === p.id ? 'selected' : ''}>${esc(p.name)}</option>`)
+    .join('');
+
+  const types = [...new Set([...OCCASION_TYPES, ...state.occasions.map(x => x.type).filter(Boolean)])];
+  const activeReminders = (o?.reminders && o.reminders.length) ? o.reminders.map(Number) : (state.settings.defaultReminders || [7, 3, 1, 0]).map(Number);
+
+  const content = `
+    <form id="occasionForm" novalidate>
+      ${field('Occasion title *', `<input class="inp" id="oTitle" value="${esc(o?.title || '')}" placeholder="e.g. Mom's Birthday" autocomplete="off" />`)}
+
+      ${field('Person',
+        `<select class="inp" id="oPerson">
+           <option value="">No person (general occasion)</option>
+           ${peopleOpts}
+         </select>`,
+        state.people.length ? '' : 'Add a person first to link this occasion')}
+
+      ${field('Occasion type *',
+        `<select class="inp" id="oType">
+           ${types.map(t => `<option value="${esc(t)}" ${(o?.type || 'Birthday') === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}
+         </select>`)}
+
+      ${field('Date *', `<input class="inp" id="oDate" type="date" value="${esc(o?.date || toISODate(new Date()))}" />`)}
+
+      <label class="flex items-center justify-between gap-3 mb-3.5 cursor-pointer select-none">
+        <span>
+          <span class="block text-[13.5px] font-medium">Repeat every year</span>
+          <span class="block text-[11px]" style="color:var(--muted)">Next occurrence is calculated automatically</span>
+        </span>
+        <input type="checkbox" id="oRepeat" ${(o?.repeatYearly ?? true) ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--accent)" />
+      </label>
+
+      <div class="mb-3.5">
+        <span class="lbl">Reminders</span>
+        <div class="flex flex-wrap gap-2">
+          ${[7, 3, 1, 0].map(d => {
+            const label = d === 0 ? 'On the day' : d === 1 ? '1 day before' : `${d} days before`;
+            return `<label class="chip ${activeReminders.includes(d) ? 'active' : ''}" data-reminder-chip="${d}" style="cursor:pointer">
+              <input type="checkbox" value="${d}" ${activeReminders.includes(d) ? 'checked' : ''} class="hidden oReminder" />
+              ${label}
+            </label>`;
+          }).join('')}
+        </div>
+      </div>
+
+      ${field('Gift budget', `<input class="inp" id="oBudget" type="number" min="0" step="1" placeholder="e.g. 2500" value="${esc(o?.budget || '')}" />`, 'Optional · helps track spending')}
+      ${field('Notes', `<textarea class="inp" id="oNotes" placeholder="Anything worth remembering…">${esc(o?.notes || '')}</textarea>`)}
+
+      <button type="submit" class="btn btn-primary w-full" id="occasionSubmit">
+        <i data-lucide="check" class="i-4"></i>${o ? 'Save changes' : 'Add occasion'}
+      </button>
+      ${o ? `<button type="button" class="btn btn-ghost w-full mt-2" id="occasionDelete" style="color:var(--danger)">
+        <i data-lucide="trash-2" class="i-4"></i>Delete occasion
+      </button>` : ''}
+    </form>`;
+
+  openSheet({
+    title: o ? 'Edit occasion' : 'Add occasion',
+    content,
+    onMount: (wrap) => {
+      // Reminder chip toggling
+      wrap.querySelectorAll('[data-reminder-chip]').forEach(chip => {
+        chip.addEventListener('click', (e) => {
+          e.preventDefault();
+          const cb = chip.querySelector('input');
+          cb.checked = !cb.checked;
+          chip.classList.toggle('active', cb.checked);
+        });
+      });
+
+      const form = wrap.querySelector('#occasionForm');
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = wrap.querySelector('#occasionSubmit');
+        if (btn.disabled) return;
+
+        const title = wrap.querySelector('#oTitle').value.trim();
+        const type = wrap.querySelector('#oType').value;
+        const date = wrap.querySelector('#oDate').value;
+
+        if (!title) { toast('Please enter an occasion title', 'error'); return; }
+        if (!date) { toast('Please choose a date', 'error'); return; }
+
+        const reminders = Array.from(wrap.querySelectorAll('.oReminder'))
+          .filter(cb => cb.checked)
+          .map(cb => Number(cb.value));
+
+        btn.disabled = true;
+        btn.style.opacity = '.7';
+
+        const now = new Date().toISOString();
+        const record = {
+          id: o?.id || uid(),
+          title,
+          personId: wrap.querySelector('#oPerson').value || '',
+          type,
+          date,
+          repeatYearly: wrap.querySelector('#oRepeat').checked,
+          reminders,
+          notes: wrap.querySelector('#oNotes').value.trim(),
+          budget: wrap.querySelector('#oBudget').value || '',
+          createdAt: o?.createdAt || now,
+          updatedAt: now
+        };
+
+        try {
+          await dbPut('occasions', record);
+          closeSheet(wrap);
+          await refresh();
+          toast(o ? 'Occasion updated' : 'Occasion added');
+        } catch (err) {
+          console.error(err);
+          btn.disabled = false;
+          btn.style.opacity = '1';
+          toast('Could not save the occasion', 'error');
+        }
+      });
+
+      const delBtn = wrap.querySelector('#occasionDelete');
+      if (delBtn) {
+        delBtn.addEventListener('click', async () => {
+          closeSheet(wrap);
+          await deleteOccasion(o.id);
+        });
+      }
+    }
+  });
+}
+
+/* --------------------------------------------------------------------------
+   15. Forms — Gift
+   -------------------------------------------------------------------------- */
+function occasionOptionsFor(personId, selectedId = '', placeholder = 'No specific occasion') {
+  const list = state.occasions.filter(o => !personId || o.personId === personId);
+  const general = state.occasions.filter(o => !o.personId);
+  const merged = personId ? [...list, ...general.filter(g => !list.includes(g))] : state.occasions;
+  return `<option value="">${esc(placeholder)}</option>` + merged
+    .map(o => `<option value="${esc(o.id)}" ${selectedId === o.id ? 'selected' : ''}>${esc(o.title)}</option>`)
+    .join('');
+}
+
+function openGiftForm(giftId = null, presetPersonId = null) {
+  const g = giftId ? getGift(giftId) : null;
+  const cats = [...new Set([...GIFT_CATEGORIES, ...state.gifts.map(x => x.category).filter(Boolean)])];
+  const peopleOpts = state.people
+    .slice()
+    .sort((a, b) => String(a.name).localeCompare(String(b.name)))
+    .map(p => `<option value="${esc(p.id)}" ${(g?.personId || presetPersonId) === p.id ? 'selected' : ''}>${esc(p.name)}</option>`)
+    .join('');
+
+  let imageData = g?.image || '';
+  const initialStatus = g?.status || 'Idea';
+  const showPurchase = ['Purchased', 'Given'].includes(initialStatus);
+  const showGivenOn = initialStatus === 'Given';
+
+  const content = `
+    <form id="giftForm" novalidate>
+
+      <div class="flex items-center gap-3.5 mb-4">
+        <button type="button" id="giftImageBtn" class="relative shrink-0 rounded-2xl overflow-hidden" style="width:66px;height:66px;background:var(--surface-2);border:1px solid var(--border)" aria-label="Add image">
+          <span id="giftImagePreview" class="w-full h-full flex items-center justify-center" style="color:var(--muted)">
+            ${imageData ? `<img src="${imageData}" class="w-full h-full object-cover" alt="" />` : `<i data-lucide="image-plus" class="i-5"></i>`}
+          </span>
+        </button>
+        <div class="text-[11.5px] leading-relaxed" style="color:var(--muted)">
+          Tap to add a product image<br>
+          <span style="opacity:.7">Optional</span>
+        </div>
+        <input type="file" id="giftImageInput" accept="image/*" class="hidden" />
+      </div>
+
+      ${field('Gift name *', `<input class="inp" id="gName" value="${esc(g?.name || '')}" placeholder="e.g. Wireless headphones" autocomplete="off" />`)}
+
+      ${field('For whom *',
+        `<select class="inp" id="gPerson">
+           <option value="">Select a person…</option>
+           ${peopleOpts}
+         </select>`)}
+
+      ${field('Occasion *',
+        `<select class="inp" id="gOccasion">${occasionOptionsFor(g?.personId || presetPersonId || '', g?.occasionId || '', 'Select an occasion…')}</select>`)}
+
+      ${field('Category',
+        `<input class="inp" id="gCategory" list="catList" value="${esc(g?.category || '')}" placeholder="Electronics, Books…" autocomplete="off" />
+         <datalist id="catList">${cats.map(c => `<option value="${esc(c)}"></option>`).join('')}</datalist>`)}
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <label class="block mb-3.5">
+          <span class="lbl">Estimated price *</span>
+          <input class="inp" id="gEstimated" type="number" min="0" step="1" placeholder="0" value="${esc(g?.estimatedPrice ?? '')}" />
+        </label>
+        <label class="block mb-3.5">
+          <span class="lbl">Priority *</span>
+          <select class="inp" id="gPriority">
+            ${['Low', 'Medium', 'High'].map(pr => `<option value="${pr}" ${(g?.priority || 'Medium') === pr ? 'selected' : ''}>${pr}</option>`).join('')}
+          </select>
+        </label>
+      </div>
+
+      ${field('Product URL', `<input class="inp" id="gUrl" type="url" value="${esc(g?.productUrl || '')}" placeholder="https://…" autocomplete="off" />`)}
+
+      <div class="mb-3.5">
+        <span class="lbl">Status *</span>
+        <div class="seg">
+          ${GIFT_STATUSES.map(s => `
+            <button type="button" data-status-btn="${s}" class="${initialStatus === s ? 'active' : ''}">${s}</button>
+          `).join('')}
+        </div>
+        <input type="hidden" id="gStatus" value="${esc(initialStatus)}" />
+      </div>
+
+      <div id="purchaseDetails" class="card-2 p-3 mb-3.5 ${showPurchase ? '' : 'hidden'}">
+        <p class="text-[10.5px] font-bold uppercase tracking-[0.1em] mb-2.5" style="color:var(--muted)">Purchase details</p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <label class="block">
+            <span class="lbl">Actual price *</span>
+            <input class="inp" id="gActual" type="number" min="0" step="1" placeholder="0" value="${esc(g?.actualPrice ?? '')}" />
+          </label>
+          <label class="block">
+            <span class="lbl">Purchase date *</span>
+            <input class="inp" id="gPurchaseDate" type="date" value="${esc(g?.purchaseDate || '')}" />
+          </label>
+        </div>
+        <div id="givenOnWrap" class="${showGivenOn ? '' : 'hidden'}">
+          <label class="block mt-2.5">
+            <span class="lbl">Given on *</span>
+            <input class="inp" id="gGivenDate" type="date" value="${esc(g?.givenDate || '')}" />
+          </label>
+        </div>
+      </div>
+
+      ${field('Notes', `<textarea class="inp" id="gNotes" placeholder="Size, colour, where to buy…">${esc(g?.notes || '')}</textarea>`)}
+
+      <button type="submit" class="btn btn-primary w-full" id="giftSubmit">
+        <i data-lucide="check" class="i-4"></i>${g ? 'Save changes' : 'Add gift'}
+      </button>
+      ${g ? `<button type="button" class="btn btn-ghost w-full mt-2" id="giftDelete" style="color:var(--danger)">
+        <i data-lucide="trash-2" class="i-4"></i>Delete gift
+      </button>` : ''}
+    </form>`;
+
+  openSheet({
+    title: g ? 'Edit gift' : 'Add gift',
+    content,
+    onMount: (wrap) => {
+      const imgInput = wrap.querySelector('#giftImageInput');
+      const imgPreview = wrap.querySelector('#giftImagePreview');
+      wrap.querySelector('#giftImageBtn').addEventListener('click', () => imgInput.click());
+
+      imgInput.addEventListener('change', async () => {
+        const file = imgInput.files?.[0];
+        if (!file) return;
+        try {
+          imageData = await compressImage(file, 520, 0.82);
+          imgPreview.innerHTML = `<img src="${imageData}" class="w-full h-full object-cover" alt="" />`;
+        } catch (err) {
+          toast('Could not read that image', 'error');
+        }
+      });
+
+      // ── Status → conditional sections ──
+      const statusInput = wrap.querySelector('#gStatus');
+      const purchaseDetails = wrap.querySelector('#purchaseDetails');
+      const givenOnWrap = wrap.querySelector('#givenOnWrap');
+
+      const syncStatusSections = (status) => {
+        purchaseDetails.classList.toggle('hidden', !['Purchased', 'Given'].includes(status));
+        givenOnWrap.classList.toggle('hidden', status !== 'Given');
+      };
+
+      wrap.querySelectorAll('[data-status-btn]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          wrap.querySelectorAll('[data-status-btn]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          statusInput.value = btn.dataset.statusBtn;
+          syncStatusSections(btn.dataset.statusBtn);
+        });
+      });
+      syncStatusSections(initialStatus);
+
+      // ── Person → Occasion linkage ──
+      const personSel = wrap.querySelector('#gPerson');
+      const occasionSel = wrap.querySelector('#gOccasion');
+      personSel.addEventListener('change', () => {
+        occasionSel.innerHTML = occasionOptionsFor(personSel.value, '', 'Select an occasion…');
+      });
+
+      const form = wrap.querySelector('#giftForm');
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = wrap.querySelector('#giftSubmit');
+        if (btn.disabled) return;
+
+        // ── Core required-field validation ──
+        const name = wrap.querySelector('#gName').value.trim();
+        if (!name) { toast('Please enter a gift name', 'error'); wrap.querySelector('#gName').focus(); return; }
+
+        const personId = personSel.value || '';
+        if (!personId) { toast('Please select who this gift is for', 'error'); personSel.focus(); return; }
+
+        const occasionId = occasionSel.value || '';
+        if (!occasionId) { toast('Please select an occasion', 'error'); occasionSel.focus(); return; }
+
+        const estimatedVal = wrap.querySelector('#gEstimated').value;
+        if (!estimatedVal) { toast('Please enter an estimated price', 'error'); wrap.querySelector('#gEstimated').focus(); return; }
+
+        const priority = wrap.querySelector('#gPriority').value;
+        if (!priority) { toast('Please choose a priority', 'error'); wrap.querySelector('#gPriority').focus(); return; }
+
+        const status = statusInput.value;
+        if (!status) { toast('Please choose a status', 'error'); return; }
+
+        // ── Purchase details are mandatory whenever they're visible ──
+        const isPurchaseStatus = ['Purchased', 'Given'].includes(status);
+        const isGiven = status === 'Given';
+
+        const actualVal = wrap.querySelector('#gActual').value;
+        if (isPurchaseStatus && !actualVal) {
+          toast('Please enter the actual price', 'error');
+          wrap.querySelector('#gActual').focus();
+          return;
+        }
+
+        const purchaseDateVal = wrap.querySelector('#gPurchaseDate').value;
+        if (isPurchaseStatus && !purchaseDateVal) {
+          toast('Please choose a purchase date', 'error');
+          wrap.querySelector('#gPurchaseDate').focus();
+          return;
+        }
+
+        const givenDateVal = wrap.querySelector('#gGivenDate').value;
+        if (isGiven && !givenDateVal) {
+          toast('Please choose the given-on date', 'error');
+          wrap.querySelector('#gGivenDate').focus();
+          return;
+        }
+
+        btn.disabled = true;
+        btn.style.opacity = '.7';
+
+        const now = new Date().toISOString();
+
+        const record = {
+          id: g?.id || uid(),
+          name,
+          personId,
+          occasionId,
+          category: wrap.querySelector('#gCategory').value.trim(),
+          estimatedPrice: estimatedVal,
+          actualPrice: isPurchaseStatus ? actualVal : '',
+          image: imageData || '',
+          productUrl: wrap.querySelector('#gUrl').value.trim(),
+          priority,
+          status,
+          purchaseDate: isPurchaseStatus ? purchaseDateVal : '',
+          givenDate: isGiven ? givenDateVal : '',
+          notes: wrap.querySelector('#gNotes').value.trim(),
+          createdAt: g?.createdAt || now,
+          updatedAt: now
+        };
+
+        try {
+          await dbPut('gifts', record);
+          closeSheet(wrap);
+          await refresh();
+          toast(g ? 'Gift updated' : 'Gift added');
+        } catch (err) {
+          console.error(err);
+          btn.disabled = false;
+          btn.style.opacity = '1';
+          toast('Could not save the gift', 'error');
+        }
+      });
+
+      const delBtn = wrap.querySelector('#giftDelete');
+      if (delBtn) {
+        delBtn.addEventListener('click', async () => {
+          closeSheet(wrap);
+          await deleteGift(g.id);
+        });
+      }
+    }
+  });
+}
+
+/* --------------------------------------------------------------------------
+   16. Delete Handlers
+   -------------------------------------------------------------------------- */
+async function deletePerson(id) {
+  const person = getPerson(id);
+  if (!person) return;
+
+  const ok = await confirmDialog({
+    title: 'Delete person?',
+    message: `This will permanently remove ${person.name}, along with their occasions and gift records. This cannot be undone.`,
+    confirmText: 'Delete'
+  });
+  if (!ok) return;
+
+  try {
+    const occIds = state.occasions.filter(o => o.personId === id).map(o => o.id);
+    const giftIds = state.gifts.filter(g => g.personId === id).map(g => g.id);
+    const notifIds = state.notifications
+      .filter(n => n.personId === id || occIds.includes(n.occasionId))
+      .map(n => n.id);
+
+    await dbDeleteMany('gifts', giftIds);
+    await dbDeleteMany('occasions', occIds);
+    await dbDeleteMany('notifications', notifIds);
+    await dbDelete('people', id);
+
+    if (state.view === 'person') state.view = 'people';
+    await refresh();
+    toast('Person deleted');
+  } catch (err) {
+    console.error(err);
+    toast('Could not delete this person', 'error');
+  }
+}
+
+async function deleteOccasion(id) {
+  const occ = getOccasion(id);
+  if (!occ) return;
+
+  const ok = await confirmDialog({
+    title: 'Delete occasion?',
+    message: `"${occ.title}" will be permanently removed.`,
+    confirmText: 'Delete'
+  });
+  if (!ok) return;
+
+  try {
+    const linkedGifts = state.gifts.filter(g => g.occasionId === id);
+    for (const gift of linkedGifts) {
+      await dbPut('gifts', { ...gift, occasionId: '', updatedAt: new Date().toISOString() });
+    }
+    await dbDelete('occasions', id);
+    const notifIds = state.notifications.filter(n => n.occasionId === id).map(n => n.id);
+    await dbDeleteMany('notifications', notifIds);
+    await refresh();
+    toast('Occasion deleted');
+  } catch (err) {
+    console.error(err);
+    toast('Could not delete this occasion', 'error');
+  }
+}
+
+async function deleteGift(id) {
+  const gift = getGift(id);
+  if (!gift) return;
+
+  const ok = await confirmDialog({
+    title: 'Delete gift?',
+    message: `"${gift.name}" will be permanently removed.`,
+    confirmText: 'Delete'
+  });
+  if (!ok) return;
+
+  try {
+    await dbDelete('gifts', id);
+    await refresh();
+    toast('Gift deleted');
+  } catch (err) {
+    console.error(err);
+    toast('Could not delete this gift', 'error');
+  }
+}
+
+/* --------------------------------------------------------------------------
+   17. Add Menu & Notifications Panel
+   -------------------------------------------------------------------------- */
+function openAddMenu() {
+  openSheet({
+    title: 'Quick add',
+    content: `
+      <div class="space-y-2 pb-2">
+        <button class="btn btn-ghost w-full justify-start" data-action="add-person" data-sheet-close>
+          <i data-lucide="user-plus" class="i-4" style="color:var(--accent)"></i>Add person
+        </button>
+        <button class="btn btn-ghost w-full justify-start" data-action="add-occasion" data-sheet-close>
+          <i data-lucide="calendar-plus" class="i-4" style="color:var(--accent)"></i>Add occasion
+        </button>
+        <button class="btn btn-ghost w-full justify-start" data-action="add-gift" data-sheet-close>
+          <i data-lucide="gift" class="i-4" style="color:var(--accent)"></i>Add gift idea
+        </button>
+        <button class="btn btn-ghost w-full justify-start" data-action="nav" data-view="calendar" data-sheet-close>
+          <i data-lucide="calendar-days" class="i-4" style="color:var(--accent)"></i>Open calendar
+        </button>
+      </div>`
+  });
+}
+
+function openNotifications() {
+  const items = state.notifications.slice(0, 60);
+  const unread = items.filter(n => !n.isRead).length;
+
+  const body = items.length ? `
+    <div class="space-y-2">
+      ${items.map(n => {
+        const dt = new Date(n.createdAt);
+        return `<div class="card-2 p-3 flex items-start gap-2.5" style="${n.isRead ? 'opacity:.6' : ''}">
+          <div class="shrink-0 rounded-lg flex items-center justify-center" style="width:32px;height:32px;background:var(--accent-soft);color:var(--accent)">
+            <i data-lucide="${n.id.startsWith('gift:') ? 'gift' : 'bell'}" class="i-4"></i>
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="text-[12.5px] font-semibold leading-snug">${esc(n.title)}</p>
+            <p class="text-[12px] mt-0.5 leading-snug" style="color:var(--muted)">${esc(n.message)}</p>
+            <p class="text-[10px] mt-1" style="color:var(--muted);opacity:.75">
+              ${dt.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} · ${dt.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}
+            </p>
+          </div>
+          ${!n.isRead ? `<button class="icon-btn" style="width:28px;height:28px;border-radius:8px" data-notif-read="${esc(n.id)}" aria-label="Mark read"><i data-lucide="check" class="i-3"></i></button>` : ''}
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="flex gap-2 mt-4">
+      <button class="btn btn-ghost flex-1 btn-sm" id="notifMarkAll">Mark all read</button>
+      <button class="btn btn-ghost flex-1 btn-sm" id="notifClear" style="color:var(--danger)">Clear all</button>
+    </div>`
+    : `<div class="empty">
+        <div class="empty-icon"><i data-lucide="bell-off" class="i-6"></i></div>
+        <p class="font-display text-[16px] mt-3">All clear</p>
+        <p class="text-[12.5px] mt-1.5" style="color:var(--muted)">No reminders right now. You'll see them here as occasions approach.</p>
+      </div>`;
+
+  openSheet({
+    title: unread ? `Notifications (${unread})` : 'Notifications',
+    content: body,
+    onMount: (wrap) => {
+      wrap.querySelectorAll('[data-notif-read]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const id = btn.dataset.notifRead;
+          const n = state.notifications.find(x => x.id === id);
+          if (!n) return;
+          await dbPut('notifications', { ...n, isRead: 1 });
+          await loadAll();
+          render();
+          closeSheet(wrap);
+          openNotifications();
+        });
+      });
+
+      const markAll = wrap.querySelector('#notifMarkAll');
+      if (markAll) {
+        markAll.addEventListener('click', async () => {
+          const updated = state.notifications.map(n => ({ ...n, isRead: 1 }));
+          await dbPutMany('notifications', updated);
+          await loadAll();
+          render();
+          closeSheet(wrap);
+          toast('All notifications marked as read');
+        });
+      }
+
+      const clear = wrap.querySelector('#notifClear');
+      if (clear) {
+        clear.addEventListener('click', async () => {
+          await dbClear('notifications');
+          state.notifications = [];
+          render();
+          closeSheet(wrap);
+          toast('Notifications cleared');
+        });
+      }
+    }
+  });
+}
+
+/* --------------------------------------------------------------------------
+   18. Data Management
+   -------------------------------------------------------------------------- */
+async function exportAllData() {
+  try {
+    const data = {
+      app: 'GiftKeeper',
+      schema: 1,
+      exportedAt: new Date().toISOString(),
+      people: state.people,
+      occasions: state.occasions,
+      gifts: state.gifts,
+      notifications: state.notifications,
+      settings: [{ ...state.settings, id: 'app' }]
+    };
+    downloadFile(JSON.stringify(data, null, 2), `giftkeeper-backup-${toISODate(new Date())}.json`, 'application/json');
+    toast('Backup exported');
+  } catch (err) {
+    console.error(err);
+    toast('Export failed', 'error');
+  }
+}
+
+async function handleImportFile(file) {
+  if (!file) return;
+  try {
+    const text = await file.text();
+    const data = JSON.parse(text);
+
+    if (!data || !Array.isArray(data.people) || !Array.isArray(data.occasions) || !Array.isArray(data.gifts)) {
+      toast('That file is not a valid GiftKeeper backup', 'error');
+      return;
+    }
+
+    const ok = await confirmDialog({
+      title: 'Import backup?',
+      message: `This will replace all current data with ${data.people.length} people, ${data.occasions.length} occasions and ${data.gifts.length} gifts from the backup file.`,
+      confirmText: 'Replace & import',
+      danger: false
+    });
+    if (!ok) return;
+
+    for (const store of STORES) await dbClear(store);
+
+    const cleanPeople = data.people.filter(x => x && x.id);
+    const cleanOccasions = data.occasions.filter(x => x && x.id);
+    const cleanGifts = data.gifts.filter(x => x && x.id);
+    const cleanNotifications = Array.isArray(data.notifications) ? data.notifications.filter(x => x && x.id) : [];
+    const settingsArr = Array.isArray(data.settings) ? data.settings.filter(x => x && x.id) : [];
+
+    await dbPutMany('people', cleanPeople);
+    await dbPutMany('occasions', cleanOccasions);
+    await dbPutMany('gifts', cleanGifts);
+    await dbPutMany('notifications', cleanNotifications);
+    if (settingsArr.length) await dbPut('settings', { ...DEFAULT_SETTINGS, ...settingsArr[0], id: 'app' });
+
+    await loadAll();
+    applyTheme(state.settings.theme || 'dark');
+    await refresh();
+    toast('Backup imported successfully');
+  } catch (err) {
+    console.error(err);
+    toast('Could not read that backup file', 'error');
+  }
+}
+
+function exportGiftHistory() {
+  const given = state.gifts.filter(g => g.status === 'Given' || g.status === 'Purchased');
+  if (!given.length) { toast('No gift history to export yet', 'info'); return; }
+
+  const rows = [
+    ['Gift', 'Person', 'Occasion', 'Category', 'Status', 'Estimated Price', 'Actual Price', 'Purchase Date', 'Given Date']
+  ];
+  given.forEach(g => {
+    const p = getPerson(g.personId);
+    const o = getOccasion(g.occasionId);
+    const clean = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    rows.push([
+      clean(g.name), clean(p?.name || ''), clean(o?.title || ''), clean(g.category || ''),
+      clean(g.status), clean(g.estimatedPrice || ''), clean(g.actualPrice || ''),
+      clean(g.purchaseDate || ''), clean(g.givenDate || '')
+    ].join(','));
+  });
+
+  downloadFile(rows.join('\n'), `giftkeeper-history-${toISODate(new Date())}.csv`, 'text/csv');
+  toast('Gift history exported');
+}
+
+async function clearAllData() {
+  const ok = await confirmDialog({
+    title: 'Clear all data?',
+    message: 'Every person, occasion, gift and reminder will be permanently deleted from this device. This cannot be undone.',
+    confirmText: 'Delete everything'
+  });
+  if (!ok) return;
+
+  try {
+    for (const store of STORES) await dbClear(store);
+    state.people = []; state.occasions = []; state.gifts = []; state.notifications = [];
+    state.settings = { ...DEFAULT_SETTINGS, theme: state.settings.theme };
+    await saveSettings({});
+    state.view = 'home';
+    await loadAll();
+    render();
+    toast('All data cleared');
+  } catch (err) {
+    console.error(err);
+    toast('Could not clear data', 'error');
+  }
+}
+
+async function resetPreferences() {
+  const theme = state.settings.theme;
+  state.settings = { ...DEFAULT_SETTINGS, theme };
+  await saveSettings({});
+  applyTheme(theme);
+  await refresh();
+  toast('Preferences reset');
+}
+
+async function enableBrowserNotifications() {
+  if (!('Notification' in window)) { toast('Notifications are not supported here', 'error'); return; }
+  try {
+    const permission = await Notification.requestPermission();
+    if (permission === 'granted') {
+      await saveSettings({ notificationPreferences: { ...(state.settings.notificationPreferences || {}), browser: true } });
+      toast('Browser notifications enabled');
+      try { new Notification('GiftKeeper', { body: 'You will now get reminders while the app is open.' }); } catch (e) { /* ignore */ }
+    } else {
+      await saveSettings({ notificationPreferences: { ...(state.settings.notificationPreferences || {}), browser: false } });
+      toast('Permission not granted', 'info');
+    }
+    render();
+  } catch (err) {
+    console.error(err);
+    toast('Could not enable notifications', 'error');
+  }
+}
+
+/* --------------------------------------------------------------------------
+   19. Event Delegation
+   -------------------------------------------------------------------------- */
+document.addEventListener('click', async (e) => {
+  const el = e.target.closest('[data-action]');
+  if (!el) return;
+
+  // Let the sheet-close handler work on its own
+  const action = el.dataset.action;
+  const id = el.dataset.id;
+
+  switch (action) {
+    case 'nav':
+      closeAllSheets();
+      navigate(el.dataset.view || 'home');
+      break;
+
+    case 'back':
+      closeAllSheets();
+      navigate(state.ui.returnTo || 'home');
+      break;
+
+    case 'open-settings':
+      navigate('settings');
+      break;
+
+    case 'add-menu':
+      openAddMenu();
+      break;
+
+    case 'add-person':
+      closeAllSheets();
+      setTimeout(() => openPersonForm(), 260);
+      break;
+
+    case 'edit-person':
+      openPersonForm(id);
+      break;
+
+    case 'view-person':
+      state.ui.returnTo = 'people';
+      navigate('person', { id });
+      break;
+
+    case 'delete-person':
+      await deletePerson(id);
+      break;
+
+    case 'add-occasion':
+      closeAllSheets();
+      setTimeout(() => openOccasionForm(null, el.dataset.person || null), 260);
+      break;
+
+    case 'edit-occasion':
+      openOccasionForm(id);
+      break;
+
+    case 'add-gift':
+      closeAllSheets();
+      setTimeout(() => openGiftForm(null, el.dataset.person || null), 260);
+      break;
+
+    case 'edit-gift':
+      openGiftForm(id);
+      break;
+
+    case 'open-notifications':
+      openNotifications();
+      break;
+
+    case 'toggle-fav': {
+      const p = getPerson(id);
+      if (!p) return;
+      await dbPut('people', { ...p, isFavourite: !p.isFavourite, updatedAt: new Date().toISOString() });
+      await refresh();
+      toast(p.isFavourite ? 'Removed from favourites' : 'Added to favourites');
+      break;
+    }
+
+    case 'toggle-fav-filter':
+      state.ui.peopleFavOnly = !state.ui.peopleFavOnly;
+      render();
+      break;
+
+    case 'people-filter':
+      state.ui.peopleFilter = el.dataset.rel || 'All';
+      render();
+      break;
+
+    case 'cycle-people-sort': {
+      const order = ['name', 'recent', 'occasion'];
+      const idx = order.indexOf(state.ui.peopleSort);
+      state.ui.peopleSort = order[(idx + 1) % order.length];
+      render();
+      break;
+    }
+
+    case 'cycle-gift-sort': {
+      const order = ['default', 'recent', 'priority', 'price-high'];
+      const cur = order.includes(state.ui.giftSort) ? state.ui.giftSort : 'default';
+      state.ui.giftSort = order[(order.indexOf(cur) + 1) % order.length];
+      render();
+      break;
+    }
+
+    case 'gift-status':
+      state.ui.giftStatus = el.dataset.status || 'all';
+      render();
+      break;
+
+    case 'cal-prev': {
+      let m = state.ui.calMonth - 1;
+      let y = state.ui.calYear;
+      if (m < 0) { m = 11; y--; }
+      state.ui.calMonth = m; state.ui.calYear = y;
+      render();
+      break;
+    }
+
+    case 'cal-next': {
+      let m = state.ui.calMonth + 1;
+      let y = state.ui.calYear;
+      if (m > 11) { m = 0; y++; }
+      state.ui.calMonth = m; state.ui.calYear = y;
+      render();
+      break;
+    }
+
+    case 'cal-today': {
+      const t = new Date();
+      state.ui.calYear = t.getFullYear();
+      state.ui.calMonth = t.getMonth();
+      state.ui.calSelected = toISODate(t);
+      render();
+      break;
+    }
+
+    case 'cal-select':
+      state.ui.calSelected = el.dataset.date;
+      render();
+      break;
+
+    case 'cal-filter':
+      state.ui.calFilter = el.dataset.filter || 'All';
+      render();
+      break;
+
+    case 'set-theme':
+      await setTheme(el.dataset.theme === 'light' ? 'light' : 'dark');
+      break;
+
+    case 'edit-budget': {
+      state.ui.editingBudget = !state.ui.editingBudget;
+      render();
+      if (state.ui.editingBudget) {
+        setTimeout(() => {
+          const inp = $('#settingsBudget');
+          if (inp) { inp.focus(); inp.select && inp.select(); }
+        }, 40);
+      }
+      break;
+    }
+
+    case 'save-budget': {
+      (async () => {
+        const input = $('#settingsBudget');
+        const raw = input ? Number(input.value) : 0;
+        const val = Number.isFinite(raw) && raw > 0 ? Math.round(raw) : 0;
+        if (val <= 0) { toast('Enter a valid budget', 'error'); return; }
+        await saveSettings({ budget: val });
+        state.ui.editingBudget = false;
+        toast(`Budget set to ₹${val.toLocaleString()}`);
+        render();
+      })();
+      break;
+    }
+
+    case 'clear-budget': {
+      (async () => {
+        await saveSettings({ budget: 0 });
+        state.ui.editingBudget = false;
+        toast('Budget cleared', 'info');
+        render();
+      })();
+      break;
+    }
+
+    case 'toggle-reminders':
+      await saveSettings({ remindersEnabled: !state.settings.remindersEnabled });
+      if (state.settings.remindersEnabled) await syncNotifications();
+      render();
+      break;
+
+    case 'toggle-default-reminder': {
+      const days = Number(el.dataset.days);
+      const current = (state.settings.defaultReminders || []).map(Number);
+      const next = current.includes(days) ? current.filter(d => d !== days) : [...current, days].sort((a, b) => b - a);
+      await saveSettings({ defaultReminders: next });
+      render();
+      break;
+    }
+
+    case 'toggle-browser-notifications': {
+      (async () => {
+        if (!('Notification' in window)) return;
+        if (Notification.permission === 'denied') {
+          toast('Notifications blocked in browser settings', 'error');
+          return;
+        }
+        // Already on → turn off
+        const prefs = state.settings.notificationPreferences || {};
+        if (prefs.browser && Notification.permission === 'granted') {
+          await saveSettings({ notificationPreferences: { ...prefs, browser: false } });
+          toast('Browser notifications disabled', 'info');
+          render();
+          return;
+        }
+        // Off → request permission and enable
+        let permission = Notification.permission;
+        if (permission !== 'granted') {
+          try { permission = await Notification.requestPermission(); } catch (e) { permission = 'default'; }
+        }
+        if (permission !== 'granted') {
+          toast('Permission not granted', 'error');
+          return;
+        }
+        await saveSettings({ notificationPreferences: { ...prefs, browser: true } });
+        toast('Browser notifications enabled');
+        render();
+      })();
+      break;
+    }
+
+    case 'export-data':
+      await exportAllData();
+      break;
+
+    case 'import-data': {
+      const input = document.getElementById('importFile');
+      if (input) input.click();
+      break;
+    }
+
+    case 'export-history':
+      exportGiftHistory();
+      break;
+
+    case 'clear-data':
+      await clearAllData();
+      break;
+
+    case 'reset-preferences':
+      await resetPreferences();
+      break;
+
+    default:
+      break;
+  }
+});
+
+/* Input delegation (search fields) */
+document.addEventListener('input', (e) => {
+  const el = e.target;
+  const kind = el?.dataset?.input;
+  if (!kind) return;
+
+  if (kind === 'people-search') {
+    state.ui.peopleSearch = el.value;
+    const list = document.getElementById('peopleList');
+    if (list) {
+      list.innerHTML = peopleListHTML();
+      refreshIcons();
+    }
+  }
+
+  if (kind === 'gift-search') {
+    state.ui.giftSearch = el.value;
+    const list = document.getElementById('giftList');
+    if (list) {
+      list.innerHTML = giftListHTML();
+      refreshIcons();
+    }
+  }
+});
+
+/* Change delegation (file import) */
+document.addEventListener('change', (e) => {
+  const el = e.target;
+
+  if (el && el.id === 'importFile') {
+    const file = el.files?.[0];
+    el.value = '';
+    if (file) handleImportFile(file);
+    return;
+  }
+
+  if (el?.dataset?.action === 'gift-person') {
+    state.ui.giftPerson = el.value || 'all';
+    const list = document.getElementById('giftList');
+    if (list) { list.innerHTML = giftListHTML(); refreshIcons(); }
+  }
+});
+
+/* Keyboard accessibility for card "buttons" */
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const el = e.target.closest('[role="button"][data-action]');
+  if (!el) return;
+  e.preventDefault();
+  el.click();
+});
+
+/* --------------------------------------------------------------------------
+   20. Boot
+   -------------------------------------------------------------------------- */
+async function init() {
+  initTheme();
+
+  try {
+    await loadAll();
+  } catch (err) {
+    console.error('DB load failed', err);
+    toast('Storage unavailable — data will not persist', 'error');
+  }
+
+  // Sync theme from stored settings
+  if (state.settings.theme && state.settings.theme !== document.documentElement.classList.contains('light')) {
+    applyTheme(state.settings.theme);
+  }
+
+  try {
+    await syncNotifications();
+  } catch (err) {
+    console.error('Notification sync failed', err);
+  }
+
+  render();
+
+  // Re-render greeting/date periodically (cheap and keeps the header accurate)
+  setInterval(() => {
+    if (state.view === 'home') {
+      const header = $('#appHeader');
+      if (header) { header.innerHTML = headerHTML(); refreshIcons(); }
+    }
+  }, 60000);
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+
+/* Global safety net so a single bad interaction never leaves the UI blank */
+window.addEventListener('error', (e) => {
+  console.error('Unhandled error:', e.error || e.message);
+});
+</script>
+</body>
+</html>
